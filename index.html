@@ -298,7 +298,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <div id="toast"></div>
 <script>
 'use strict';
-const VERSION = '0.4.7';
+const VERSION = '0.4.9';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -1169,13 +1169,13 @@ const KINDS = [
   { id: 'scarf', name: '목도리', kw: ['목도리', '머플러', 'muffler', '스카프', 'scarf', '숄', 'shawl', '스누드', 'snood', '넥워머'] },
   { id: 'doll', name: '인형', kw: ['인형', 'doll', '아미구루미', 'amigurumi', '애착', '토끼', '곰', '키링'] },
   { id: 'scrubber', name: '수세미', kw: ['수세미', '스크러버', 'scrubber', '행주', 'dishcloth', '설거지'] },
-  { id: 'yarnhook', name: '그 외 2', kw: ['코바늘', 'crochet', '모티브', 'motif', '그래니', 'granny'] },
   { id: 'sweater', name: '스웨터', kw: ['스웨터', 'sweater', '풀오버', 'pullover', '니트', '베스트', 'vest', '탑', '티셔츠'] },
-  { id: 'yarn', name: '그 외 1', kw: [] },
+  { id: 'yarn', name: '대바늘', kw: [] },
+  { id: 'yarnhook', name: '코바늘', kw: ['코바늘', 'crochet', '모티브', 'motif', '그래니', 'granny'] },
 ];
 function autoKind(...texts) {
   const t = texts.filter(Boolean).join(' ').toLowerCase();
-  return (KINDS.find(k => k.kw.some(w => t.includes(w))) || KINDS[KINDS.length - 1]).id;
+  return (KINDS.find(k => k.kw.some(w => t.includes(w))) || { id: 'yarn' }).id;
 }
 const NC = { ink: '#463f5c', mut: '#9891ab', acc: '#7f69c2', soft: '#c9bbe9', fill: '#ebe4fa', paper: '#eeebf5', brown: '#8f7a8a' };
 // 작품 그림: 연보라 바탕 + 보라 테두리 + 뜨개 무늬 (300×300 기준)
@@ -1223,11 +1223,14 @@ function drawKind(ctx, id, cx, cy, size) {
     ribs(-96, 96, -30, -8, 12); line([[-108, -4], [108, -4]], NC.acc, 4);
     for (const y of [22, 52, 82]) vs(-80, 80, y, 32);
   } else if (id === 'mitten') {
-    shape(() => { ctx.moveTo(-50, 8); ctx.quadraticCurveTo(-112, 2, -104, -48); ctx.quadraticCurveTo(-98, -84, -70, -66); ctx.lineTo(-48, -40); });
-    shape(() => { ctx.moveTo(-52, 118); ctx.lineTo(-52, -44); ctx.bezierCurveTo(-52, -130, 72, -130, 72, -44); ctx.lineTo(72, 118); ctx.closePath(); });
-    ribs(-42, 62, 78, 112, 12); line([[-52, 72], [72, 72]], NC.acc, 4);
-    ctx.fillStyle = NC.soft; ctx.beginPath(); ctx.moveTo(10, -6); ctx.bezierCurveTo(-20, -34, -26, 4, 10, 26); ctx.bezierCurveTo(46, 4, 40, -34, 10, -6); ctx.fill();
-    vs(-26, 46, -62, 24); vs(-26, 46, 48, 24);
+    // 엄지는 손바닥 중간쯤에서 비스듬히, 끝은 몸통 위쪽 1/3 높이
+    ctx.translate(18, 0);
+    ctx.save(); ctx.translate(-44, 8); ctx.rotate(-2.3);
+    shape(() => ctx.roundRect(-14, -20, 92, 40, 20)); ctx.restore();
+    shape(() => { ctx.moveTo(-44, 126); ctx.lineTo(-44, -46); ctx.bezierCurveTo(-44, -142, 72, -142, 72, -46); ctx.lineTo(72, 126); ctx.closePath(); });
+    ribs(-34, 62, 74, 120, 12); line([[-44, 68], [72, 68]], NC.acc, 4);
+    ctx.fillStyle = NC.soft; ctx.beginPath(); ctx.moveTo(14, -36); ctx.bezierCurveTo(-12, -60, -18, -26, 14, -6); ctx.bezierCurveTo(46, -26, 40, -60, 14, -36); ctx.fill();
+    vs(-22, 50, -84, 24); vs(-22, 50, 18, 24); vs(-22, 50, 46, 24);
   } else if (id === 'scarf') {
     ctx.rotate(-0.42);
     shape(() => ctx.roundRect(-44, -128, 88, 256, 14));
@@ -1254,12 +1257,7 @@ function drawKind(ctx, id, cx, cy, size) {
     }
     ctx.fillStyle = NC.soft; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill();
   } else {
-    if (id === 'yarnhook') {
-      line([[-150, 142], [138, -134]], NC.brown, 9);
-      line([[-150, 142], [-84, 80]], NC.brown, 17);
-      ctx.fillStyle = NC.brown; ctx.beginPath(); ctx.ellipse(-104, 99, 16, 9, -0.76, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.arc(132, -132, 9, -0.4, 2.4); ctx.strokeStyle = NC.brown; ctx.lineWidth = 7; ctx.stroke();
-    } else {
+    if (id !== 'yarnhook') {
       line([[-150, -140], [90, 150]], NC.brown, 9); line([[150, -140], [-90, 150]], NC.brown, 9);
       ctx.fillStyle = NC.brown; ctx.beginPath(); ctx.arc(-150, -140, 10, 0, 7); ctx.arc(150, -140, 10, 0, 7); ctx.fill();
     }
@@ -1269,6 +1267,17 @@ function drawKind(ctx, id, cx, cy, size) {
     for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(i * 30, 0, 34, 96, 0.5, 0, 7); ctx.stroke(); }
     ctx.restore();
     ctx.beginPath(); ctx.moveTo(98, 30); ctx.bezierCurveTo(190, 60, 120, 160, 230, 150); ctx.strokeStyle = NC.acc; ctx.lineWidth = 5; ctx.stroke();
+    if (id === 'yarnhook') {
+      // 실타래 앞의 코바늘: 굵은 손잡이(약 3/5) + 가는 금속 바늘 + 갈고리
+      ctx.save(); ctx.translate(-116, 120); ctx.rotate(-Math.PI / 4);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-5, -19, 166, 38, 19); ctx.fill();
+      line([[150, 0], [286, 0]], '#fff', 15);
+      line([[150, 0], [284, 0]], '#8f86a3', 9); line([[150, 0], [282, 0]], '#e6e1ee', 4);
+      ctx.beginPath(); ctx.moveTo(284, 1); ctx.quadraticCurveTo(292, -8, 279, -9); ctx.strokeStyle = '#8f86a3'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(0, -14, 156, 28, 14); ctx.fillStyle = '#b9a6e8'; ctx.fill(); ctx.strokeStyle = NC.acc; ctx.lineWidth = 5; ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(70, -10, 44, 20, 8); ctx.fillStyle = '#d7ccf3'; ctx.fill();
+      ctx.restore();
+    }
   }
   ctx.restore();
 }
