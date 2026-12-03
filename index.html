@@ -93,6 +93,13 @@ main{padding:14px 14px 0;max-width:680px;margin:0 auto}
 .dlist .dl{display:flex;gap:14px;text-decoration:none;padding:9px 0;border-bottom:1px solid var(--line);font-size:16px}
 .dlist .dl:last-child{border:0}
 .dlist .dl b{color:var(--muted);flex:none;width:44px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px;margin:8px 0 24px}
+.two .btn{margin:0;padding:15px 10px}
+.donebox .two{margin:12px 0 0}
+.stale{background:var(--soft2);border:1px solid var(--soft);color:var(--ink)}
+.stale div{display:flex;gap:8px;margin-top:8px}
+.stale button{border:0;border-radius:12px;padding:8px 12px;font-size:15px;background:#fff;color:var(--ink)}
+.stale button.p{background:var(--accent);color:#fff}
 .donebox{text-align:center;background:var(--soft2);border-radius:18px;padding:16px;margin:8px 0 24px}
 .btn.done{margin:8px 0 12px;padding:16px;font-size:19px}
 .stp input{width:70px;text-align:center;border:0;background:none;padding:10px 0;font-size:18px}
@@ -291,7 +298,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <div id="toast"></div>
 <script>
 'use strict';
-const VERSION = '0.4.4';
+const VERSION = '0.4.6';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -341,6 +348,14 @@ const DB = {
   put(s, o) { return this.tx(s, 'readwrite', st => st.put(o)); },
   del(s, id) { return this.tx(s, 'readwrite', st => st.delete(id)); },
   clear(s) { return this.tx(s, 'readwrite', st => st.clear()); },
+  // 파일을 하나씩 읽어 크기만 셈 (사진이 많아도 메모리를 적게 씀)
+  sizes(s) {
+    return new Promise((res, rej) => {
+      const out = [], t = this.db.transaction(s, 'readonly'), r = t.objectStore(s).openCursor();
+      r.onsuccess = () => { const c = r.result; if (c) { out.push({ id: c.value.id, size: (c.value.data && c.value.data.byteLength) || 0 }); c.continue(); } };
+      t.oncomplete = () => res(out); t.onerror = () => rej(t.error);
+    });
+  },
 };
 const saveP = p => { p.updatedAt = Date.now(); return DB.put('projects', p); };
 const getSettings = async () => Object.assign({ goalMin: 60 }, await DB.get('meta', 'settings'));
@@ -413,6 +428,7 @@ async function migrate() {
 async function startTimer(p) {
   for (const q of await DB.all('projects'))
     if (q.id !== p.id && q.timerStart) { await stopTimer(q); toast(`"${q.name}" 타이머는 멈췄어요`); }
+  if (p.status === '보류') { p.status = '진행중'; p.pausedAt = ''; p.resumedAt = Date.now(); toast(`"${p.name}"을 다시 진행 중으로 옮겼어요`); }
   p.timerStart = Date.now(); await saveP(p);
 }
 async function stopTimer(p) {
@@ -610,9 +626,15 @@ async function viewHome() {
       <div class="muted small">${c ? `${esc(c.name)} ${c.rows}단 · ` : ''}${fmtHM(projTotal(p, ss))}${p.timerStart ? ' · <span style="color:var(--accent)">⏱ 뜨는 중</span>' : ''}</div>
       <div class="muted small">${dotDate(p.startDate)}${p.endDate ? ' ~ ' + dotDate(p.endDate) : ''}</div></div></a></div>`;
   }));
-  let banner = '';
+  const lastAct = p => Math.max(p.startDate ? keyStart(p.startDate) : 0, p.createdAt || 0, p.resumedAt || 0, p.staleSnooze || 0,
+    ...ss.filter(s => s.projectId === p.id).map(s => s.end),
+    ...Object.keys(p.rowLog || {}).map(k => keyStart(k) + DAY - 1),
+    ...logs.filter(l => l.projectId === p.id).map(l => keyStart(l.date) + DAY - 1));
+  const stale = ps.filter(p => p.status === '진행중' && !p.timerStart && Date.now() - lastAct(p) > 14 * DAY).slice(0, 2);
+  let banner = stale.map(p => `<div class="banner stale">🧶 <b>${esc(josa(p.name, '을', '를'))}</b> ${Math.floor((Date.now() - lastAct(p)) / DAY)}일째 안 떴어요. 보류로 옮길까요?
+    <div><button class="p" data-hold="${p.id}">보류로 옮기기</button><button data-keep="${p.id}">그대로 두기</button></div></div>`).join('');
   if (ps.length && (!meta || Date.now() - meta.at > 14 * DAY))
-    banner = `<a class="banner" href="#/settings">💾 ${meta ? '마지막 백업 후 2주가 지났어요' : '아직 백업한 적이 없어요'} · 백업하러 가기 ›</a>`;
+    banner += `<a class="banner" href="#/settings">💾 ${meta ? '마지막 백업 후 2주가 지났어요' : '아직 백업한 적이 없어요'} · 백업하러 가기 ›</a>`;
   const calHtml = `
   <section class="card">
     <div class="calh"><b class="mo">${calM + 1}월</b><span class="yr">${calY}</span><span style="flex:1"></span><button class="rbtn" id="pm" aria-label="이전 달">‹</button><button class="rbtn" id="nm" aria-label="다음 달">›</button></div>
@@ -627,6 +649,12 @@ async function viewHome() {
   ${cards.join('') || `<div class="empty"><b>🧶</b>${homeFilter === '진행중' ? '진행 중인 프로젝트가 없어요.<br>"새 프로젝트"로 시작해 보세요.' : '프로젝트가 없어요.'}</div>`}
   <div class="sech"><h2>달력</h2></div>
   ${calHtml}`;
+  $$('[data-hold]').forEach(b => b.onclick = async () => {
+    const p = ps.find(x => x.id === b.dataset.hold); p.status = '보류'; p.pausedAt = today(); await saveP(p); toast(`"${p.name}"을 보류로 옮겼어요`); rerender();
+  });
+  $$('[data-keep]').forEach(b => b.onclick = async () => {
+    const p = ps.find(x => x.id === b.dataset.keep); p.staleSnooze = Date.now(); await saveP(p); rerender();
+  });
   $('#pm').onclick = () => { calM--; if (calM < 0) { calM = 11; calY--; } rerender(); };
   $('#nm').onclick = () => { calM++; if (calM > 11) { calM = 0; calY++; } rerender(); };
   $$('[data-f]').forEach(b => b.onclick = () => { homeFilter = b.dataset.f; rerender(); });
@@ -824,7 +852,8 @@ async function viewProject(id) {
     ${dailyHtml ? `<div class="dlist">${dailyHtml}</div>${dayKeys.length > 10 ? `<button class="dash" id="dmore">전체 ${dayKeys.length}일 보기 ▾</button>` : ''}` : '<p class="muted small" style="margin:0">타이머를 켜거나 단수를 세면 날짜별로 쌓여요.</p>'}
   </section>
   ${p.status === '완성' ? `<div class="donebox">🎉 <b>${dotDate(p.endDate)}</b>에 완성했어요<br><button class="link sm" id="undone">다시 진행 중으로 바꾸기</button></div>`
-    : '<button class="btn block done" id="done">🧶 완성!</button>'}`;
+    : p.status === '보류' ? `<div class="donebox">⏸ ${p.pausedAt ? `<b>${dotDate(p.pausedAt)}</b>부터 ` : ''}쉬는 중이에요<div class="two"><button class="btn ghost" id="done">🧶 완성!</button><button class="btn" id="resume">다시 뜨기</button></div></div>`
+    : '<div class="two"><button class="btn ghost" id="hold">⏸ 잠깐 쉬기</button><button class="btn done" id="done">🧶 완성!</button></div>'}`;
 
   // 빠른 카운터
   if (c) {
@@ -881,6 +910,15 @@ async function viewProject(id) {
     if (p.timerStart) await stopTimer(p);
     await saveP(p); toast('🎉 완성을 축하해요!', true); rerender();
   };
+  if ($('#hold')) $('#hold').onclick = async () => {
+    p.status = '보류'; p.pausedAt = today();
+    if (p.timerStart) await stopTimer(p);
+    await saveP(p); toast('쉬는 중으로 옮겼어요. 언제든 "다시 뜨기"로 돌아올 수 있어요'); rerender();
+  };
+  if ($('#resume')) $('#resume').onclick = async () => {
+    p.status = '진행중'; p.pausedAt = ''; p.resumedAt = Date.now();
+    await saveP(p); toast('다시 시작해요!'); rerender();
+  };
   if ($('#undone')) $('#undone').onclick = async () => {
     if (!confirm('다시 진행 중으로 바꿀까요? 완성한 날 기록은 지워져요.')) return;
     p.status = '진행중'; p.endDate = ''; await saveP(p); rerender();
@@ -934,8 +972,11 @@ async function editProject(p) {
     { k: 'memo', label: '메모', type: 'textarea' }], p, { desc: '재고에 등록한 실·바늘은 "실 연결", "바늘 연결" 버튼으로 고를 수 있어요.' });
   if (!r) return;
   if (!r.values.name.trim()) r.values.name = p.name;
+  const before = p.status;
   Object.assign(p, r.values);
   if (p.status === '완성') { if (!p.endDate) p.endDate = today(); if (p.timerStart) await stopTimer(p); }
+  if (p.status === '보류') { if (before !== '보류') p.pausedAt = today(); if (p.timerStart) { await stopTimer(p); toast('쉬는 중이라 타이머를 멈췄어요'); } }
+  if (p.status === '진행중' && before === '보류') { p.resumedAt = Date.now(); p.pausedAt = ''; }
   await saveP(p); rerender();
 }
 async function deleteProject(p) {
@@ -1623,12 +1664,12 @@ async function viewSettings() {
     <p class="muted small" style="margin-top:0">폰에 저장해 둔 글꼴 파일(.ttf, .otf)을 고르면 앱 전체 글꼴이 바뀌어요. 글꼴은 이 폰 안에만 저장되고 백업 파일에는 들어가지 않아요. (노트 이미지 글꼴은 그대로예요)</p>
     <div class="kv"><span>지금 글꼴</span><span>${uf ? esc(uf.name) : '기본 (주아체)'}</span></div>
     <div style="display:flex;gap:8px;margin-top:10px"><label class="btn block" style="flex:1">글꼴 파일 불러오기<input type="file" hidden id="ufi"></label>${uf ? '<button class="btn ghost" id="ufd">기본으로</button>' : ''}</div></section>
+  <section class="card"><h2>🧹 저장 공간 정리</h2><div id="stor"><p class="muted small">계산하는 중…</p></div></section>
   <section class="card"><h2>🎯 하루 목표</h2>
     <p class="muted small" style="margin-top:0">달력의 분홍 막대가 이 시간을 채우면 꽉 차요.</p>
     <div class="stp"><button id="gm">−</button><span>${fmtHM(st.goalMin * 60000)}</span><button id="gp">＋</button></div></section>
   <section class="card"><h2>📱 저장 상태</h2>
     <div class="kv"><span>실행 방식</span><span>${standalone ? '홈 화면 앱 ✅' : '브라우저 ⚠️'}</span></div>
-    <div class="kv"><span>사용 공간</span><span>${est}</span></div>
     <div class="kv"><span>데이터</span><span>프로젝트 ${ps.length} · 실 ${ys.length} · 바늘 ${ns.length}</span></div>
     ${standalone ? '' : '<p class="small" style="color:var(--red);margin-bottom:0">Safari에서 공유 버튼 → "홈 화면에 추가"를 누른 뒤 홈 화면 아이콘으로 실행하세요. 브라우저 탭에서 쓰면 오래 안 열었을 때 데이터가 지워질 수 있어요.</p>'}
   </section>
@@ -1637,8 +1678,66 @@ async function viewSettings() {
   $('#ufi').onchange = e => { const f = e.target.files[0]; if (f) loadUserFont(f); e.target.value = ''; };
   if ($('#ufd')) $('#ufd').onclick = async () => { await DB.del('meta', 'userfont'); await applyUserFont(); toast('기본 글꼴로 돌렸어요'); rerender(); };
   $('#imp').onchange = e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ''; };
+  fillStorage();
   const g = async d => { st.goalMin = Math.max(15, Math.min(600, st.goalMin + d)); await DB.put('meta', { id: 'settings', ...st }); rerender(); };
   $('#gm').onclick = () => g(-15); $('#gp').onclick = () => g(15);
+}
+
+/* ================= 저장 공간 정리 ================= */
+const fmtSize = b => !b ? "0KB" : b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))}KB` : `${(b / 1048576).toFixed(1)}MB`;
+async function fillStorage() {
+  const box = $('#stor'); if (!box) return;
+  const [ps, logs, ys, notes, ss, ns] = await Promise.all(['projects', 'logs', 'yarns', 'notes', 'sessions', 'needles'].map(s => DB.all(s)));
+  const sizes = await DB.sizes('files');
+  const photoIds = new Set(ps.flatMap(p => (p.photos || []).map(x => x.id)));
+  const logIds = new Set(logs.flatMap(l => l.photos || []));
+  const yarnIds = new Set(ys.map(y => y.photo).filter(Boolean));
+  const patIds = new Set(ps.flatMap(p => (p.patterns || []).map(x => x.fileId)));
+  const cat = { photo: [0, 0], log: [0, 0], yarn: [0, 0], pat: [0, 0], orphan: [0, 0] };
+  const orphans = [], sizeOf = {};
+  for (const { id, size } of sizes) {
+    sizeOf[id] = size;
+    const k = photoIds.has(id) ? 'photo' : logIds.has(id) ? 'log' : yarnIds.has(id) ? 'yarn' : patIds.has(id) ? 'pat' : 'orphan';
+    cat[k][0] += size; cat[k][1]++;
+    if (k === 'orphan') orphans.push(id);
+  }
+  const uf = await DB.get('meta', 'userfont');
+  const font = uf ? uf.data.byteLength : 0;
+  const text = new Blob([JSON.stringify([ps, logs, ys, notes, ss, ns])]).size;
+  let usage = 0; try { usage = (await navigator.storage.estimate()).usage || 0; } catch (e) {}
+  const known = Object.values(cat).reduce((a, [b]) => a + b, 0) + font + text;
+  const other = Math.max(0, usage - known);
+  const top = ps.map(p => ({ p, b: (p.photos || []).reduce((a, x) => a + (sizeOf[x.id] || 0), 0), n: (p.photos || []).length }))
+    .filter(x => x.b > 0).sort((a, b) => b.b - a.b).slice(0, 3);
+  const row = (k, v, note) => `<div class="kv"><span>${k}${note ? `<br><span class="muted small">${note}</span>` : ''}</span><span>${v}</span></div>`;
+  box.innerHTML = `
+    ${row('<b>전체</b>', `<b>${fmtSize(Math.max(usage, known))}</b>`)}
+    ${row('프로젝트 사진', `${fmtSize(cat.photo[0])} · ${cat.photo[1]}장`)}
+    ${row('날짜별 기록 사진', `${fmtSize(cat.log[0])} · ${cat.log[1]}장`)}
+    ${row('실 사진', `${fmtSize(cat.yarn[0])} · ${cat.yarn[1]}장`)}
+    ${font ? row('내 글꼴', fmtSize(font), '한 번만 저장돼서 더 늘지 않아요') : ''}
+    ${row('글자 기록', fmtSize(text), '시간·단수·메모·재고·노트')}
+    ${row('앱 파일 · 기타', fmtSize(other), '오프라인용 앱 파일과 폰 저장소 여유분')}
+    ${cat.pat[1] ? row('숨은 도안 파일', `${fmtSize(cat.pat[0])} · ${cat.pat[1]}개`, '예전 버전에서 올린 도안 (지금은 화면에 안 보여요)') : ''}
+    ${cat.orphan[1] ? row('안 쓰는 파일', `${fmtSize(cat.orphan[0])} · ${cat.orphan[1]}개`, '어디에도 연결되지 않은 파일') : ''}
+    ${top.length ? `<p class="lbl" style="margin:14px 0 4px">사진을 많이 쓰는 프로젝트</p>${top.map(x => `<a class="kv" style="text-decoration:none" href="#/project/${x.p.id}"><span>${esc(x.p.name)}</span><span>${fmtSize(x.b)} · ${x.n}장 ›</span></a>`).join('')}` : ''}
+    ${cat.orphan[1] ? `<button class="btn block" id="clOrph" style="margin-top:12px">안 쓰는 파일 지우기 (${fmtSize(cat.orphan[0])})</button>` : ''}
+    ${cat.pat[1] ? `<button class="btn ghost block" id="clPat" style="margin-top:8px">숨은 도안 파일 지우기 (${fmtSize(cat.pat[0])})</button>` : ''}
+    ${!cat.orphan[1] && !cat.pat[1] ? '<p class="muted small" style="margin:12px 0 0">지울 수 있는 불필요한 파일이 없어요. 공간을 줄이려면 필요 없는 사진을 지워 주세요.</p>' : ''}`;
+  if ($('#clOrph')) $('#clOrph').onclick = async () => {
+    if (!confirm(`어디에도 쓰이지 않는 파일 ${orphans.length}개를 지울까요?`)) return;
+    for (const id of orphans) await delFile(id);
+    toast('정리했어요. 사용 공간 숫자는 조금 뒤에 줄어들 수 있어요'); rerender();
+  };
+  if ($('#clPat')) $('#clPat').onclick = async () => {
+    if (!confirm(`예전에 올린 도안 파일 ${cat.pat[1]}개를 지울까요?\n도안 이름 칸에 적은 내용은 그대로 남아요. 되돌릴 수 없어요.`)) return;
+    for (const p of ps) if ((p.patterns || []).length) {
+      if (!p.patternName) p.patternName = p.patterns.map(x => x.name).join(', ');
+      for (const pt of p.patterns) await delFile(pt.fileId);
+      p.patterns = []; await saveP(p);
+    }
+    toast('정리했어요. 사용 공간 숫자는 조금 뒤에 줄어들 수 있어요'); rerender();
+  };
 }
 
 /* ================= 내 글꼴 =================
