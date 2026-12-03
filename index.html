@@ -197,12 +197,6 @@ dl.info dt{color:var(--muted)}dl.info dd{margin:0;white-space:pre-wrap;word-brea
 .cbar input{border-radius:999px;background:#fff}
 .send{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:20px;flex:none}
 /* 도안 */
-.ptools{display:flex;align-items:center;gap:6px;overflow-x:auto;margin-bottom:8px;padding-bottom:2px}
-.ptools button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 10px;font-size:15px}
-.ptools .sep{width:1px;height:22px;background:var(--line);flex:none}
-.ptools #zl{flex:none;font-size:14px;color:var(--muted);min-width:40px;text-align:center}
-.pview{overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - 280px);border-radius:14px;background:#fff;border:1px solid var(--line)}
-.pin{position:relative;overflow:hidden}.pin img{display:block;width:100%}
 .marker{position:absolute;left:0;right:0;background:rgba(255,214,0,.25);border-top:2px solid #e0a800;border-bottom:2px solid #e0a800;pointer-events:none;transition:top .15s}
 .marker.dim{box-shadow:0 0 0 9999px rgba(60,40,30,.25)}
 .mini{position:fixed;left:0;right:0;bottom:calc(57px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-top:1px solid var(--line)}
@@ -211,7 +205,6 @@ dl.info dt{color:var(--muted)}dl.info dd{margin:0;white-space:pre-wrap;word-brea
 .mini .cn{font-size:14px;padding:0 10px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mini b{font-size:26px;min-width:40px;text-align:center;font-variant-numeric:tabular-nums;color:var(--accent)}
 .mini .tm{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px}
-.pdfv{width:100%;height:60vh;border:1px solid var(--line);border-radius:14px;background:#fff}
 /* 재고 */
 .seg{display:flex;background:var(--chip);border-radius:14px;padding:3px;margin-bottom:12px}
 .seg a{flex:1;text-align:center;padding:8px;border-radius:12px;text-decoration:none;color:var(--muted)}
@@ -411,6 +404,44 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 .fpick button small{font-size:14px;color:var(--muted)}
 .fpick button.on{border-color:var(--accent);background:var(--soft2)}
 .fpick button.on b::before{content:'✓ ';color:var(--accent)}
+
+/* ---- 도안 보기 (v0.8) ---- */
+.pat small{display:block;font-size:12px;color:var(--muted)}
+.pmodes{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.pmodes button{border:0;background:var(--chip);border-radius:12px;padding:7px 11px;font:inherit;font-size:15px;color:var(--ink)}
+.pmodes button.on{background:var(--accent);color:#fff}
+.pmodes button:disabled{opacity:.4}
+.zc{margin-left:auto;display:flex;align-items:center;gap:2px}
+.zc button{width:34px;padding:7px 0;text-align:center}
+.zc span{min-width:44px;text-align:center;font-size:14px;color:var(--muted)}
+.psub{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;min-height:36px}
+.psub::-webkit-scrollbar{display:none}
+.psub button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:5px 10px;font:inherit;font-size:14px;color:var(--ink)}
+.psub button.on{border-color:var(--accent);background:var(--soft2);color:var(--accent)}
+.psub .grp{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:14px;color:var(--muted)}
+.psub .grp button{padding:5px 9px}
+.psub .pc i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--pc);margin-right:4px;vertical-align:-1px}
+.pview{overflow:auto;-webkit-overflow-scrolling:touch;height:calc(100dvh - 330px - env(safe-area-inset-bottom));min-height:280px;border-radius:14px;background:#d9d4e4;border:1px solid var(--line);overscroll-behavior:contain}
+.pin{position:relative;width:100%}
+.pg{position:relative;width:100%;background:#fff}
+.pg+.pg{margin-top:8px}
+.pg img{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pin.penmode{touch-action:none;cursor:crosshair}
+.marker{position:absolute;left:0;right:0;z-index:2;background:rgba(255,214,0,.25);border-top:2px solid #e0a800;border-bottom:2px solid #e0a800;pointer-events:none;transition:top .15s,height .15s}
+.marker.dim{box-shadow:0 0 0 9999px rgba(60,40,30,.25)}
+.marker[hidden],.ruler[hidden]{display:none}
+.ruler{position:absolute;z-index:3;touch-action:none;background-color:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(70,63,92,.3);cursor:grab}
+.ruler.h{left:0;right:0;height:30px;border-top:2px solid #463f5c;background-image:repeating-linear-gradient(90deg,rgba(70,63,92,.5) 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,rgba(70,63,92,.9) 0 1.5px,transparent 1.5px 40px);background-size:100% 7px,100% 13px;background-repeat:repeat-x}
+.ruler.v{top:0;bottom:0;width:30px;border-left:2px solid #463f5c;background-image:repeating-linear-gradient(180deg,rgba(70,63,92,.5) 0 1px,transparent 1px 8px),repeating-linear-gradient(180deg,rgba(70,63,92,.9) 0 1.5px,transparent 1.5px 40px);background-size:7px 100%,13px 100%;background-repeat:repeat-y}
+.pgsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:46vh;overflow:auto;padding:2px}
+.pgsel button{position:relative;border:3px solid transparent;border-radius:12px;padding:0;background:var(--chip);overflow:hidden}
+.pgsel img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}
+.pgsel span{position:absolute;left:6px;bottom:5px;background:rgba(255,255,255,.92);border-radius:8px;padding:0 7px;font-size:13px}
+.pgsel button.on{border-color:var(--red)}
+.pgsel button.on::after{content:'✓';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;line-height:22px;text-align:center}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.4}
 </style>
 </head>
 <body>
@@ -427,7 +458,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <script>
 try { if (localStorage.getItem('knit-basefont') === 'jua') document.documentElement.style.setProperty('--font', `'Jua', -apple-system, "Apple SD Gothic Neo", sans-serif`); } catch (e) {}
 'use strict';
-const VERSION = '0.7.1';
+const VERSION = '0.8.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -503,6 +534,58 @@ async function saveFile(file) {
   return id;
 }
 async function delFile(id) { if (id) { await DB.del('files', id); delete urlCache[id]; } }
+
+/* ---------- 도안 파일 (사진·PDF → 페이지 그림) ---------- */
+// PDF는 불러올 때 페이지마다 그림으로 바꿔 저장해요. 그래야 확대·줄 표시·펜·자를 똑같이 쓸 수 있어요.
+// PDF 변환에는 pdf.js(Apache 2.0, pdfjs-LICENSE.txt)를 써요. PDF를 넣을 때만 불러와요.
+let pdfjsLib = null;
+async function loadPdfjs() {
+  if (pdfjsLib) return pdfjsLib;
+  pdfjsLib = await import('./pdfjs.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = './pdfjs.worker.min.js';
+  return pdfjsLib;
+}
+const isPdfFile = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
+const isImgFile = f => (f.type || '').startsWith('image/') || /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name || '');
+async function imgSize(blob) {
+  const u = URL.createObjectURL(blob);
+  try { const im = await loadImg(u); return [im.naturalWidth || 1000, im.naturalHeight || 1400]; } finally { URL.revokeObjectURL(u); }
+}
+async function filesToPages(files, prog) {
+  const out = [];
+  for (const f of files) {
+    if (isPdfFile(f)) {
+      const lib = await loadPdfjs();
+      const doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+      for (let i = 1; i <= doc.numPages; i++) {
+        prog && prog(`PDF ${i} / ${doc.numPages}쪽 바꾸는 중…`);
+        const page = await doc.getPage(i);
+        const w0 = page.getViewport({ scale: 1 }).width;
+        const vp = page.getViewport({ scale: Math.min(3, 1800 / w0) });
+        const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+        out.push({ fileId: await saveFile(new File([blob], `page-${i}.jpg`, { type: 'image/jpeg' })), w: c.width, h: c.height, strokes: [] });
+        page.cleanup(); c.width = c.height = 0;
+      }
+      await doc.destroy();
+    } else if (isImgFile(f)) {
+      prog && prog('사진 저장하는 중…');
+      const im = await resizeImage(f, 2400);
+      const [w, h] = await imgSize(im);
+      out.push({ fileId: await saveFile(im), w, h, strokes: [] });
+    }
+  }
+  return out;
+}
+const patFiles = pt => [...(pt.pages || []).map(x => x.fileId), pt.pdfId, pt.fileId].filter(Boolean);
+const PAT_DEF = () => ({ zoom: 1, markerY: 0.08, markerH: 0.04, markerOn: true, dim: false, link: 'off', ruler: { on: false, dir: 'h', y: 0.3, x: 0.5 }, unit: 'w' });
+const newPattern = (name, pages) => ({ id: uid(), name, pages, ...PAT_DEF(), createdAt: Date.now() });
+async function withProgress(title, fn) {
+  openSheet(`<h3>${esc(title)}</h3><p class="muted" id="prg" style="margin:0 0 8px">준비하는 중…</p>`);
+  try { return await fn(t => { const e = $('#prg'); if (e) e.textContent = t; }); } finally { closeSheet(); }
+}
 async function resizeImage(file, max) {
   if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
   try {
@@ -542,6 +625,14 @@ async function migrate() {
     if (!p.yarnUses) { p.yarnUses = []; p.needleIds = []; ch = true; }
     if (!p.rowLog) { p.rowLog = {}; ch = true; }
     if (!p.patterns) { p.patterns = []; ch = true; }
+    if (p.patterns.some(pt => !pt.pages)) {
+      p.patterns = p.patterns.map(pt => {
+        if (pt.pages) return pt;
+        const img = (pt.type || '').startsWith('image/');
+        return { ...newPattern(pt.name || '도안', img ? [{ fileId: pt.fileId, w: 0, h: 0, strokes: [] }] : []), ...(img ? {} : { pdfId: pt.fileId }) };
+      });
+      ch = true;
+    }
     if (!p.color) { p.color = PAL[i % PAL.length]; ch = true; }
     if (p.timeTotal > 0 && !ss.some(s => s.projectId === p.id)) {
       const end = p.updatedAt || Date.now();
@@ -752,7 +843,7 @@ async function viewHome() {
   const chips = ['진행중', '보류', '완성', '전체'].map(f => `<button class="chip ${f === homeFilter ? 'on' : ''}" data-f="${f}">${f} ${f === '전체' ? list.length : list.filter(p => p.status === f).length}</button>`).join('');
   const cards = await Promise.all(shown.map(async p => {
     const ph = p.photos[p.photos.length - 1];
-    const u = await fileURL(ph ? ph.id : (p.patterns.find(x => x.type.startsWith('image/')) || {}).fileId);
+    const u = await fileURL(ph ? ph.id : (((p.patterns.find(x => (x.pages || []).length) || {}).pages || [])[0] || {}).fileId);
     const c = activeC(p);
     return `<div class="card"><a class="pc" href="#/project/${p.id}">
       <div class="th" style="${u ? `background-image:url('${u}')` : `background-color:${p.color}22`}">${u ? '' : '🧶'}</div>
@@ -931,7 +1022,7 @@ async function viewProject(id) {
   const todayMs = (dayTotals(ss.filter(s => s.projectId === p.id), [p])[today()] || 0);
   const daysCnt = Object.keys(dayTotals(ss.filter(s => s.projectId === p.id), [p])).length;
   const pats = await Promise.all(p.patterns.map(async (pt, i) =>
-    `<a class="pat" href="#/pattern/${p.id}/${i}">${pt.type.startsWith('image/') ? `<img src="${await fileURL(pt.fileId)}" alt="">` : '<div class="pdf">PDF</div>'}<span>${esc(pt.name)}</span></a>`));
+    `<a class="pat" href="#/pattern/${p.id}/${i}">${(pt.pages || []).length ? `<img src="${await fileURL(pt.pages[0].fileId)}" alt="">` : '<div class="pdf">PDF</div>'}<span>${esc(pt.name)}</span><small>${(pt.pages || []).length ? pt.pages.length + '쪽' : 'PDF'}</small></a>`));
   const photos = await Promise.all(p.photos.map(async ph => `<img data-id="${ph.id}" src="${await fileURL(ph.id)}" alt="">`));
   const yUses = p.yarnUses.map(u => ({ u, y: yarns.find(y => y.id === u.yarnId) })).filter(x => x.y);
   const nUses = p.needleIds.map(nid => needles.find(n => n.id === nid)).filter(Boolean);
@@ -975,6 +1066,10 @@ async function viewProject(id) {
     <div class="sec-h"><b>프로젝트 정보</b><button class="link" id="edit">편집</button></div>
     ${info ? `<dl class="info">${info}</dl>` : ''}
     <div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" style="flex:1" id="lnY">🧶 실 연결</button><button class="btn ghost" style="flex:1" id="lnN">🪡 바늘 연결</button></div>
+  </section>
+  <section class="card">
+    <div class="sec-h"><b>도안</b><label class="link">＋ 추가<input type="file" accept="image/*,application/pdf,.pdf" multiple hidden id="addPat"></label></div>
+    ${pats.length ? `<div class="pats">${pats.join('')}</div>` : '<p class="muted small" style="margin:0">도안 사진이나 PDF를 넣으면 크게 보면서 줄 표시 · 펜 · 자를 쓰고, 아래 작은 카운터로 단수를 셀 수 있어요. "파일"에서도 고를 수 있어요.</p>'}
   </section>
   <section class="card">
     <div class="sec-h"><b>사진</b><label class="link">＋ 추가<input type="file" accept="image/*" multiple hidden id="addPh"></label></div>
@@ -1072,6 +1167,18 @@ async function viewProject(id) {
     const r = await pickSheet('사용한 바늘', needles.map(n => ({ id: n.id, t: needleLabel(n) })).sort((a, b) => a.t.localeCompare(b.t, 'ko', { numeric: true })), Object.fromEntries(p.needleIds.map(i => [i, ''])));
     if (r) { p.needleIds = Object.keys(r); await saveP(p); rerender(); }
   };
+  $('#addPat').onchange = async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    if (!files.length) return;
+    let pages;
+    try { pages = await withProgress('도안 불러오는 중', prog => filesToPages(files, prog)); }
+    catch (err) { console.error(err); return toast('파일을 읽지 못했어요. 사진이나 PDF인지 확인해 주세요'); }
+    if (!pages.length) return toast('사진이나 PDF 파일만 넣을 수 있어요');
+    let name = (files[0].name || '').replace(/\.[^.]+$/, '');
+    if (!name || /^(image|img|photo|IMG_?\d*)$/i.test(name)) name = p.patternName || `도안 ${p.patterns.length + 1}`;
+    p.patterns.push(newPattern(name, pages)); await saveP(p);
+    location.hash = `#/pattern/${p.id}/${p.patterns.length - 1}`;
+  };
   $('#addPh').onchange = async e => {
     const files = [...e.target.files]; if (!files.length) return;
     toast('저장하는 중…');
@@ -1119,7 +1226,7 @@ async function editProject(p) {
 }
 async function deleteProject(p) {
   if (!confirm(`"${p.name}" 프로젝트를 삭제할까요?\n시간 기록, 도안, 사진, 노트도 함께 지워지고 되돌릴 수 없어요.`)) return;
-  for (const pt of p.patterns) await delFile(pt.fileId);
+  for (const pt of p.patterns) for (const id of patFiles(pt)) await delFile(id);
   for (const ph of p.photos) await delFile(ph.id);
   for (const s of await DB.all('sessions')) if (s.projectId === p.id) await DB.del('sessions', s.id);
   for (const n of await DB.all('notes')) if (n.projectId === p.id) await DB.del('notes', n.id);
@@ -1249,6 +1356,9 @@ async function viewCounter(pid, cid) {
 }
 
 /* ================= 도안 보기 ================= */
+const PENS = [{ c: '#7f69c2', w: 4, o: 1, n: '보라' }, { c: '#e0506a', w: 4, o: 1, n: '빨강' }, { c: '#2f2a3d', w: 3, o: 1, n: '검정' }, { c: '#ffd400', w: 22, o: .45, n: '형광펜' }];
+const strokeSvg = s => `<polyline points="${s.p.join(' ')}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-opacity="${s.o}" stroke-linecap="round" stroke-linejoin="round"/>`;
+let patMode = 'view', penI = 0;
 async function viewPattern(pid, idx) {
   const p = await DB.get('projects', pid);
   const pt = p && p.patterns[idx];
@@ -1256,22 +1366,37 @@ async function viewPattern(pid, idx) {
   const ss = await DB.all('sessions');
   setHeader(pt.name, '#/project/' + pid, '<button class="hic" id="pmenu" aria-label="메뉴">⋯</button>');
   document.body.classList.add('has-mini');
-  const url = await fileURL(pt.fileId);
-  const isImg = pt.type.startsWith('image/');
-  app.innerHTML = (isImg ? `
-    <div class="ptools">
-      <button data-z="-1">－</button><span id="zl">${Math.round(pt.zoom * 100)}%</span><button data-z="1">＋</button>
-      <span class="sep"></span>
-      <button data-m="-1">▲ 윗줄</button><button data-m="1">▼ 아랫줄</button>
-      <button id="mh">굵기</button><button id="dim">${pt.dim === false ? '주변 흐리게' : '흐림 끄기'}</button>
-    </div>
-    <div class="pview" id="pview"><div class="pin" id="pin" style="width:${pt.zoom * 100}%"><img src="${url}" id="pimg" alt="도안"><div class="marker" id="mk"></div></div></div>
-    <p class="muted small center">도안을 탭하면 그 위치로 줄 표시가 옮겨져요</p>` : `
-    <div class="card"><p style="margin-top:0">PDF 도안이에요.</p><a class="btn block" href="${url}" target="_blank" rel="noopener">PDF 열기</a>
-    <p class="muted small" style="margin-bottom:0">줄 표시는 사진 도안에서 쓸 수 있어요. 필요한 PDF 페이지를 스크린샷으로 찍어서 사진으로 추가해 보세요.</p></div>
-    <iframe class="pdfv" src="${url}" title="PDF 도안"></iframe>`) +
-    `<div class="mini"><button class="cn" id="mcn"></button><button id="mm" aria-label="한 단 빼기">−</button><b id="mrows"></b><button class="p" id="mp" aria-label="한 단 더하기">＋</button>
+  const save = () => saveP(p);
+  // 예전 버전에서 넣은 PDF는 처음 열 때 페이지 그림으로 바꿔요
+  if (pt.pdfId && !(pt.pages || []).length) {
+    app.innerHTML = '<div class="card center"><p id="cv" style="margin:0">PDF를 페이지 그림으로 바꾸는 중…</p></div>';
+    try {
+      const f = await DB.get('files', pt.pdfId);
+      pt.pages = await filesToPages([new File([f.data], 'pattern.pdf', { type: 'application/pdf' })], t => { const e = $('#cv'); if (e) e.textContent = t; });
+      await delFile(pt.pdfId); delete pt.pdfId; await save();
+    } catch (e) { app.innerHTML = '<div class="card">PDF를 열지 못했어요. ⋯ 메뉴에서 도안을 지우고 다시 넣어 주세요.</div>'; }
+  }
+  // 빠진 설정 채우기 (예전 도안은 줄 표시 단위가 달라서 처음 위치로 돌려요)
+  const def = PAT_DEF();
+  if (pt.unit !== 'w') { pt.markerY = def.markerY; pt.markerH = def.markerH; pt.unit = 'w'; pt.zoom = 1; }
+  for (const k of Object.keys(def)) if (pt[k] === undefined) pt[k] = def[k];
+  pt.pages = pt.pages || [];
+  for (const pg of pt.pages) {
+    pg.strokes = pg.strokes || [];
+    if (!pg.w) { const f = await DB.get('files', pg.fileId); [pg.w, pg.h] = f ? await imgSize(new Blob([f.data], { type: f.type })) : [1000, 1400]; }
+  }
+  const urls = await Promise.all(pt.pages.map(pg => fileURL(pg.fileId)));
+  const pagesHtml = pt.pages.map((pg, i) => `<div class="pg" data-pg="${i}" style="aspect-ratio:${pg.w}/${pg.h}"><img src="${urls[i]}" alt="${i + 1}쪽" draggable="false"><svg class="ink" viewBox="0 0 1000 ${Math.round(1000 * pg.h / pg.w)}" preserveAspectRatio="none">${pg.strokes.map(strokeSvg).join('')}</svg></div>`).join('');
+  app.innerHTML = `
+    <div class="pmodes"><button data-md="view">✋ 보기</button><button data-md="pen">✏️ 펜</button><button data-md="ruler">📏 자</button>
+      <span class="zc"><button data-z="-1" aria-label="작게">−</button><span id="zl"></span><button data-z="1" aria-label="크게">＋</button></span></div>
+    <div class="psub" id="psub"></div>
+    ${pt.pages.length ? `<div class="pview" id="pview"><div class="pin" id="pin">${pagesHtml}<div class="marker" id="mk"></div><div class="ruler" id="rl"></div></div></div>`
+      : '<div class="card center"><p>페이지가 없어요.</p><button class="btn" id="emptyAdd">페이지 넣기</button></div>'}
+    <div class="mini"><button class="cn" id="mcn"></button><button id="mm" aria-label="한 단 빼기">−</button><b id="mrows"></b><button class="p" id="mp" aria-label="한 단 더하기">＋</button>
      <span class="tm" id="mt"></span><button id="mtb" aria-label="타이머"></button></div>`;
+
+  // --- 작은 카운터 · 타이머 ---
   const paint = () => {
     const c = activeC(p);
     $('#mcn').textContent = c ? c.name + ' ▾' : '카운터';
@@ -1286,37 +1411,250 @@ async function viewPattern(pid, idx) {
     if (i === p.counters.length) return addCounter(p);
     p.activeCounter = p.counters[i].id; await saveP(p); paint();
   };
-  $('#mm').onclick = async () => { const c = activeC(p); if (c) { await setRows(p, c, c.rows - 1); paint(); } };
-  $('#mp').onclick = async () => { const c = activeC(p); if (c) { await setRows(p, c, c.rows + 1); paint(); } };
   $('#mtb').onclick = async () => { const was = !!p.timerStart; await toggleTimer(p); if (was) ss.splice(0, ss.length, ...await DB.all('sessions')); paint(); };
   startTick(() => { if (p.timerStart) paint(); });
   $('#pmenu').onclick = async () => {
-    const i = await choose(pt.name, ['이름 바꾸기', '도안 삭제'], { red: [1] });
+    const i = await choose(pt.name, ['이름 바꾸기', '페이지 관리 (추가 · 선택 삭제)', '도안 삭제'], { red: [2] });
     if (i === 0) {
       const r = await formSheet('이름 바꾸기', [{ k: 'name', label: '도안 이름' }], pt);
-      if (r && r.values.name.trim()) { pt.name = r.values.name.trim(); await saveP(p); rerender(); }
-    } else if (i === 1 && confirm('이 도안을 삭제할까요?')) {
-      await delFile(pt.fileId); p.patterns.splice(idx, 1); await saveP(p); location.replace('#/project/' + pid);
+      if (r && r.values.name.trim()) { pt.name = r.values.name.trim(); await save(); rerender(); }
+    } else if (i === 1) managePages(p, pt, idx);
+    else if (i === 2 && confirm(`"${pt.name}" 도안을 삭제할까요?\n펜으로 그린 것도 함께 지워지고 되돌릴 수 없어요.`)) {
+      for (const id of patFiles(pt)) await delFile(id);
+      p.patterns.splice(idx, 1); await save(); location.replace('#/project/' + pid);
     }
   };
-  if (!isImg) return;
-  const mk = $('#mk'), pin = $('#pin'), pv = $('#pview'), img = $('#pimg');
-  const ZS = [1, 1.5, 2, 3, 4], HS = [1.5, 2, 3, 4, 6, 8, 12];
-  const clamp = v => Math.max(0, Math.min(100, v));
-  const place = () => { mk.style.top = (pt.markerY - pt.markerH / 2) + '%'; mk.style.height = pt.markerH + '%'; mk.classList.toggle('dim', pt.dim !== false); };
-  const center = () => { pv.scrollTop = pin.offsetHeight * pt.markerY / 100 - pv.clientHeight / 2; };
-  place();
-  if (img.complete) center(); else img.onload = center;
-  pin.onclick = async e => { const r = pin.getBoundingClientRect(); pt.markerY = clamp((e.clientY - r.top) / r.height * 100); place(); await saveP(p); };
-  $$('[data-m]').forEach(b => b.onclick = async () => { pt.markerY = clamp(pt.markerY + Number(b.dataset.m) * pt.markerH); place(); center(); await saveP(p); });
-  $$('[data-z]').forEach(b => b.onclick = async () => {
-    let i = ZS.indexOf(pt.zoom); if (i < 0) i = 0;
-    pt.zoom = ZS[Math.max(0, Math.min(ZS.length - 1, i + Number(b.dataset.z)))];
-    pin.style.width = pt.zoom * 100 + '%'; $('#zl').textContent = Math.round(pt.zoom * 100) + '%';
-    requestAnimationFrame(center); await saveP(p);
+  if (!pt.pages.length) {
+    $('#mm').onclick = $('#mp').onclick = null;
+    $('#emptyAdd').onclick = () => managePages(p, pt, idx);
+    $$('[data-md],[data-z]').forEach(b => b.disabled = true);
+    return;
+  }
+
+  const pv = $('#pview'), pin = $('#pin'), mk = $('#mk'), rl = $('#rl');
+  const Wd = () => pin.offsetWidth;
+  const maxY = () => pin.offsetHeight / Wd();
+  const clampY = v => Math.max(0, Math.min(maxY(), v));
+  const place = () => {
+    const W = Wd();
+    mk.hidden = !pt.markerOn;
+    mk.style.top = (pt.markerY - pt.markerH / 2) * W + 'px'; mk.style.height = pt.markerH * W + 'px';
+    mk.classList.toggle('dim', !!pt.dim);
+    const r = pt.ruler; rl.hidden = !r.on; rl.className = 'ruler ' + r.dir;
+    rl.style.top = r.dir === 'h' ? r.y * W + 'px' : ''; rl.style.left = r.dir === 'v' ? r.x * W + 'px' : '';
+    $('#zl').textContent = Math.round(pt.zoom * 100) + '%';
+  };
+  const center = () => { pv.scrollTop = pt.markerY * Wd() - pv.clientHeight / 2; };
+  const showMarker = () => {
+    const W = Wd(), t = (pt.markerY - pt.markerH / 2) * W, b = (pt.markerY + pt.markerH / 2) * W;
+    if (t < pv.scrollTop + 20 || b > pv.scrollTop + pv.clientHeight - 20) pv.scrollTo({ top: pt.markerY * W - pv.clientHeight / 2, behavior: 'smooth' });
+  };
+  // 확대: 손가락이 있던 곳(또는 가운데)을 기준으로
+  const zoomTo = (z, cx, cy, fx, fy) => {
+    pt.zoom = Math.max(1, Math.min(5, z)); pin.style.width = pt.zoom * 100 + '%';
+    const W = Wd(); pv.scrollLeft = cx * W - fx; pv.scrollTop = cy * W - fy; place();
+  };
+  const zoomAt = (z, fx = pv.clientWidth / 2, fy = pv.clientHeight / 2) => { const W = Wd(); zoomTo(z, (pv.scrollLeft + fx) / W, (pv.scrollTop + fy) / W, fx, fy); };
+  pin.style.width = pt.zoom * 100 + '%';
+  place(); requestAnimationFrame(() => { place(); center(); });
+  window.onresize = () => place();
+  $$('[data-z]').forEach(b => b.onclick = async () => { zoomAt(pt.zoom * (b.dataset.z > 0 ? 1.25 : 0.8)); await save(); });
+  // 두 손가락: 확대·축소하면서 옮기기 (펜 모드에서도 돼요)
+  let pinch = null;
+  const mid = e => { const r = pv.getBoundingClientRect(), [a, b] = e.touches; return { x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top, d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) }; };
+  pv.addEventListener('touchstart', e => {
+    if (e.touches.length !== 2) return;
+    e.preventDefault(); cancelLive();
+    const m = mid(e), W = Wd(); pinch = { d: m.d, z: pt.zoom, cx: (pv.scrollLeft + m.x) / W, cy: (pv.scrollTop + m.y) / W };
+  }, { passive: false });
+  pv.addEventListener('touchmove', e => {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault(); const m = mid(e); zoomTo(pinch.z * m.d / pinch.d, pinch.cx, pinch.cy, m.x, m.y);
+  }, { passive: false });
+  pv.addEventListener('touchend', e => { if (pinch && e.touches.length < 2) { pinch = null; save(); } });
+  pv.addEventListener('gesturestart', e => e.preventDefault());
+
+  // --- 카운터와 줄 표시 연동 ---
+  const step = async d => {
+    const c = activeC(p); if (!c) return;
+    const before = c.rows; await setRows(p, c, c.rows + d);
+    const moved = c.rows - before;
+    if (moved && pt.link !== 'off' && pt.markerOn) {
+      pt.markerY = clampY(pt.markerY + (pt.link === 'up' ? -1 : 1) * moved * pt.markerH);
+      place(); showMarker(); await save();
+    }
+    paint();
+  };
+  $('#mm').onclick = () => step(-1);
+  $('#mp').onclick = () => step(1);
+
+  // --- 모드별 도구 ---
+  const LINK = { off: '🔗 카운터 연동 끔', up: '🔗 +1단 → 위로', down: '🔗 +1단 → 아래로' };
+  const sub = () => {
+    $$('[data-md]').forEach(b => b.classList.toggle('on', b.dataset.md === patMode));
+    pin.classList.toggle('penmode', patMode === 'pen');
+    const el = $('#psub');
+    if (patMode === 'view') el.innerHTML = `<button id="mup" aria-label="줄 표시 위로">▲</button><button id="mdn" aria-label="줄 표시 아래로">▼</button>
+      <span class="grp">줄 높이<button id="hm">−</button><button id="hp">＋</button></span>
+      <button id="mlink" class="${pt.link !== 'off' ? 'on' : ''}">${LINK[pt.link]}</button>
+      <button id="mdim" class="${pt.dim ? 'on' : ''}">주변 흐리게</button><button id="mon">${pt.markerOn ? '줄 표시 끄기' : '줄 표시 켜기'}</button>`;
+    else if (patMode === 'pen') el.innerHTML = PENS.map((x, i) => `<button class="pc ${penI === i ? 'on' : ''}" data-pen="${i}" style="--pc:${x.c}"><i></i>${x.n}</button>`).join('')
+      + `<button data-pen="er" class="${penI === 'er' ? 'on' : ''}">🧽 지우개</button><button id="pundo">↶ 되돌리기</button><button id="pclr">모두 지우기</button>`;
+    else el.innerHTML = `<button id="ron" class="${pt.ruler.on ? 'on' : ''}">${pt.ruler.on ? '자 숨기기' : '자 보이기'}</button>
+      <button data-rd="h" class="${pt.ruler.dir === 'h' ? 'on' : ''}">━ 가로</button><button data-rd="v" class="${pt.ruler.dir === 'v' ? 'on' : ''}">┃ 세로</button>
+      <span class="muted small" style="flex:none">자를 끌거나, 도안을 탭해서 옮겨요</span>`;
+    bindSub();
+  };
+  const bindSub = () => {
+    if (patMode === 'view') {
+      $('#mup').onclick = async () => { pt.markerY = clampY(pt.markerY - pt.markerH); place(); showMarker(); await save(); };
+      $('#mdn').onclick = async () => { pt.markerY = clampY(pt.markerY + pt.markerH); place(); showMarker(); await save(); };
+      $('#hm').onclick = async () => { pt.markerH = Math.max(0.005, pt.markerH * 0.92); place(); await save(); };
+      $('#hp').onclick = async () => { pt.markerH = Math.min(0.4, pt.markerH * 1.08); place(); await save(); };
+      $('#mlink').onclick = async () => {
+        const i = await choose('단수 카운터와 줄 표시 연동', ['끄기', '+1단 하면 한 줄 위로 (차트처럼 아래에서 위로 뜰 때)', '+1단 하면 한 줄 아래로 (글 도안처럼 위에서 아래로)']);
+        if (i < 0) return; pt.link = ['off', 'up', 'down'][i]; await save(); sub();
+        if (pt.link !== 'off') toast('줄 높이를 도안의 한 줄에 맞춰 두면 딱 한 줄씩 움직여요');
+      };
+      $('#mdim').onclick = async () => { pt.dim = !pt.dim; place(); await save(); sub(); };
+      $('#mon').onclick = async () => { pt.markerOn = !pt.markerOn; place(); await save(); sub(); };
+    } else if (patMode === 'pen') {
+      $$('[data-pen]').forEach(b => b.onclick = () => { penI = b.dataset.pen === 'er' ? 'er' : +b.dataset.pen; sub(); });
+      $('#pundo').onclick = async () => {
+        const i = undo.pop();
+        if (i === undefined || !pt.pages[i].strokes.length) return toast('되돌릴 게 없어요');
+        pt.pages[i].strokes.pop(); drawInk(i); await save();
+      };
+      $('#pclr').onclick = async () => {
+        if (!pt.pages.some(pg => pg.strokes.length)) return toast('지울 펜 자국이 없어요');
+        if (!confirm('이 도안에 펜으로 그린 걸 모두 지울까요?')) return;
+        pt.pages.forEach((pg, i) => { pg.strokes = []; drawInk(i); }); undo.length = 0; await save();
+      };
+    } else {
+      $('#ron').onclick = async () => { pt.ruler.on = !pt.ruler.on; place(); await save(); sub(); };
+      $$('[data-rd]').forEach(b => b.onclick = async () => { pt.ruler.dir = b.dataset.rd; pt.ruler.on = true; place(); await save(); sub(); });
+    }
+  };
+  $$('[data-md]').forEach(b => b.onclick = async () => {
+    patMode = b.dataset.md;
+    if (patMode === 'ruler' && !pt.ruler.on) { pt.ruler.on = true; place(); await save(); }
+    sub();
   });
-  $('#mh').onclick = async () => { const i = HS.indexOf(pt.markerH); pt.markerH = HS[(i + 1) % HS.length]; place(); toast(`줄 표시 굵기 ${HS.indexOf(pt.markerH) + 1} / ${HS.length}`); await saveP(p); };
-  $('#dim').onclick = async () => { pt.dim = pt.dim === false; place(); $('#dim').textContent = pt.dim === false ? '주변 흐리게' : '흐림 끄기'; await saveP(p); };
+  sub();
+
+  // --- 탭: 보기 모드는 줄 표시, 자 모드는 자를 그 자리로 ---
+  pin.addEventListener('click', async e => {
+    const r = pin.getBoundingClientRect(), W = r.width;
+    if (patMode === 'view' && pt.markerOn) { pt.markerY = clampY((e.clientY - r.top) / W); place(); await save(); }
+    else if (patMode === 'ruler') {
+      if (pt.ruler.dir === 'h') pt.ruler.y = clampY((e.clientY - r.top) / W); else pt.ruler.x = Math.max(0, Math.min(1, (e.clientX - r.left) / W));
+      pt.ruler.on = true; place(); await save();
+    }
+  });
+
+  // --- 자 끌기 ---
+  let drag = null;
+  rl.addEventListener('pointerdown', e => {
+    e.stopPropagation(); e.preventDefault(); rl.setPointerCapture(e.pointerId);
+    const r = pin.getBoundingClientRect(), W = r.width;
+    drag = pt.ruler.dir === 'h' ? (e.clientY - r.top) / W - pt.ruler.y : (e.clientX - r.left) / W - pt.ruler.x;
+  });
+  rl.addEventListener('pointermove', e => {
+    if (drag === null) return;
+    const r = pin.getBoundingClientRect(), W = r.width;
+    if (pt.ruler.dir === 'h') pt.ruler.y = clampY((e.clientY - r.top) / W - drag); else pt.ruler.x = Math.max(0, Math.min(1, (e.clientX - r.left) / W - drag));
+    place();
+  });
+  const dragEnd = async () => { if (drag !== null) { drag = null; await save(); } };
+  rl.addEventListener('pointerup', dragEnd); rl.addEventListener('pointercancel', dragEnd);
+  rl.addEventListener('click', e => e.stopPropagation());
+
+  // --- 펜 ---
+  const undo = [];
+  const svgOf = i => $(`.pg[data-pg="${i}"] .ink`);
+  const drawInk = i => { svgOf(i).innerHTML = pt.pages[i].strokes.map(strokeSvg).join(''); };
+  let live = null;
+  const ptrs = new Set();
+  function cancelLive() { if (live && live.el) live.el.remove(); live = null; }
+  const erase = (i, [x, y]) => {
+    const st = pt.pages[i].strokes;
+    // 선의 점 사이(선분)까지 거리로 판단해서, 빠르게 그은 선도 잘 지워져요
+    const seg = (ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; const t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0; return Math.hypot(ax + t * dx - x, ay + t * dy - y); };
+    const k = st.findIndex(s => { for (let j = 0; j < s.p.length - 2 || j === 0; j += 2) if (seg(s.p[j], s.p[j + 1], s.p[j + 2] ?? s.p[j], s.p[j + 3] ?? s.p[j + 1]) < s.w / 2 + 18) return true; return false; });
+    if (k >= 0) { st.splice(k, 1); drawInk(i); live.changed = true; }
+  };
+  pin.addEventListener('pointerdown', e => {
+    ptrs.add(e.pointerId);
+    if (patMode !== 'pen') return;
+    if (ptrs.size > 1) return cancelLive();
+    const pgEl = e.target.closest('.pg'); if (!pgEl) return;
+    e.preventDefault();
+    const i = +pgEl.dataset.pg, r = pgEl.getBoundingClientRect();
+    const pos = ev => [Math.round((ev.clientX - r.left) / r.width * 1000), Math.round((ev.clientY - r.top) / r.width * 1000)];
+    if (penI === 'er') { live = { er: true, i, pos }; erase(i, pos(e)); return; }
+    const P = PENS[penI], s = { c: P.c, w: P.w, o: P.o, p: pos(e) };
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); el.innerHTML = strokeSvg(s);
+    svgOf(i).appendChild(el);
+    live = { i, s, el, pos };
+  });
+  pin.addEventListener('pointermove', e => {
+    if (!live || patMode !== 'pen') return;
+    const q = live.pos(e);
+    if (live.er) return erase(live.i, q);
+    const pp = live.s.p;
+    if (Math.hypot(q[0] - pp[pp.length - 2], q[1] - pp[pp.length - 1]) < 3) return;
+    pp.push(q[0], q[1]); live.el.firstChild.setAttribute('points', pp.join(' '));
+  });
+  const penEnd = async e => {
+    ptrs.delete(e.pointerId);
+    if (!live) return;
+    const l = live; live = null;
+    if (l.er) { if (l.changed) await save(); return; }
+    if (l.s.p.length === 2) l.s.p.push(l.s.p[0] + 1, l.s.p[1]);
+    pt.pages[l.i].strokes.push(l.s); undo.push(l.i); drawInk(l.i); await save();
+  };
+  pin.addEventListener('pointerup', penEnd);
+  pin.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); cancelLive(); });
+}
+
+/* ---------- 도안 페이지 관리: 추가 · 골라서 삭제 ---------- */
+async function managePages(p, pt, idx) {
+  const urls = await Promise.all(pt.pages.map(pg => fileURL(pg.fileId)));
+  const sel = new Set();
+  openSheet(`<h3>페이지 관리</h3>
+    ${pt.pages.length ? `<p class="muted small" style="margin-top:-4px">지울 페이지를 눌러서 고른 뒤 "삭제"를 눌러요.</p>
+    <div class="pgsel">${urls.map((u, i) => `<button data-ps="${i}"><img src="${u}" alt="${i + 1}쪽"><span>${i + 1}</span></button>`).join('')}</div>` : ''}
+    <label class="btn ghost block" style="margin-top:12px">＋ 페이지 더 넣기 (사진 · PDF)<input type="file" accept="image/*,application/pdf,.pdf" multiple hidden id="pgadd"></label>
+    <div class="sbtns" style="margin-top:12px">${pt.pages.length ? '<button class="btn ghost" id="psall">모두 고르기</button>' : ''}<span style="flex:1"></span><button class="btn ghost" id="pscl">닫기</button>${pt.pages.length ? '<button class="btn red" id="psdel" disabled>삭제</button>' : ''}</div>`);
+  const upd = () => {
+    $$('[data-ps]').forEach(b => b.classList.toggle('on', sel.has(+b.dataset.ps)));
+    const d = $('#psdel'); if (d) { d.disabled = !sel.size; d.textContent = sel.size ? `${sel.size}쪽 삭제` : '삭제'; }
+    const a = $('#psall'); if (a) a.textContent = sel.size === pt.pages.length ? '모두 풀기' : '모두 고르기';
+  };
+  $$('[data-ps]').forEach(b => b.onclick = () => { const i = +b.dataset.ps; sel.has(i) ? sel.delete(i) : sel.add(i); upd(); });
+  if ($('#psall')) $('#psall').onclick = () => { if (sel.size === pt.pages.length) sel.clear(); else pt.pages.forEach((_, i) => sel.add(i)); upd(); };
+  $('#pscl').onclick = closeSheet;
+  if ($('#psdel')) $('#psdel').onclick = async () => {
+    if (sel.size === pt.pages.length) {
+      if (!confirm(`모든 페이지를 지우면 "${pt.name}" 도안이 통째로 삭제돼요. 삭제할까요?`)) return;
+      for (const id of patFiles(pt)) await delFile(id);
+      p.patterns.splice(idx, 1); await saveP(p); closeSheet(); location.replace('#/project/' + p.id); return;
+    }
+    if (!confirm(`${[...sel].sort((a, b) => a - b).map(i => i + 1).join(', ')}쪽을 삭제할까요?\n되돌릴 수 없어요.`)) return;
+    for (const i of sel) await delFile(pt.pages[i].fileId);
+    pt.pages = pt.pages.filter((_, i) => !sel.has(i));
+    await saveP(p); closeSheet(); toast('페이지를 삭제했어요'); rerender();
+  };
+  $('#pgadd').onchange = async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    if (!files.length) return;
+    closeSheet();
+    let pages;
+    try { pages = await withProgress('페이지 넣는 중', prog => filesToPages(files, prog)); }
+    catch (err) { console.error(err); return toast('파일을 읽지 못했어요'); }
+    if (!pages.length) return toast('사진이나 PDF 파일만 넣을 수 있어요');
+    pt.pages.push(...pages); await saveP(p); toast(`${pages.length}쪽을 넣었어요`); rerender();
+  };
 }
 
 /* ================= 최종 노트 ================= */
@@ -2150,7 +2488,7 @@ async function fillStorage() {
   const photoIds = new Set(ps.flatMap(p => (p.photos || []).map(x => x.id)));
   const logIds = new Set(logs.flatMap(l => l.photos || []));
   const yarnIds = new Set(ys.map(y => y.photo).filter(Boolean));
-  const patIds = new Set(ps.flatMap(p => (p.patterns || []).map(x => x.fileId)));
+  const patIds = new Set(ps.flatMap(p => (p.patterns || []).flatMap(patFiles)));
   const cat = { photo: [0, 0], log: [0, 0], yarn: [0, 0], pat: [0, 0], orphan: [0, 0] };
   const orphans = [], sizeOf = {};
   for (const { id, size } of sizes) {
@@ -2176,24 +2514,14 @@ async function fillStorage() {
     ${font ? row('내 글꼴', fmtSize(font), '한 번만 저장돼서 더 늘지 않아요') : ''}
     ${row('글자 기록', fmtSize(text), '시간·단수·메모·재고·노트')}
     ${row('앱 파일 · 기타', fmtSize(other), '오프라인용 앱 파일과 폰 저장소 여유분')}
-    ${cat.pat[1] ? row('숨은 도안 파일', `${fmtSize(cat.pat[0])} · ${cat.pat[1]}개`, '예전 버전에서 올린 도안 (지금은 화면에 안 보여요)') : ''}
+    ${cat.pat[1] ? row('도안', `${fmtSize(cat.pat[0])} · ${cat.pat[1]}쪽`, '필요 없는 페이지는 도안 ⋯ → 페이지 관리에서 지울 수 있어요') : ''}
     ${cat.orphan[1] ? row('안 쓰는 파일', `${fmtSize(cat.orphan[0])} · ${cat.orphan[1]}개`, '어디에도 연결되지 않은 파일') : ''}
     ${top.length ? `<p class="lbl" style="margin:14px 0 4px">사진을 많이 쓰는 프로젝트</p>${top.map(x => `<a class="kv" style="text-decoration:none" href="#/project/${x.p.id}"><span>${esc(x.p.name)}</span><span>${fmtSize(x.b)} · ${x.n}장 ›</span></a>`).join('')}` : ''}
     ${cat.orphan[1] ? `<button class="btn block" id="clOrph" style="margin-top:12px">안 쓰는 파일 지우기 (${fmtSize(cat.orphan[0])})</button>` : ''}
-    ${cat.pat[1] ? `<button class="btn ghost block" id="clPat" style="margin-top:8px">숨은 도안 파일 지우기 (${fmtSize(cat.pat[0])})</button>` : ''}
-    ${!cat.orphan[1] && !cat.pat[1] ? '<p class="muted small" style="margin:12px 0 0">지울 수 있는 불필요한 파일이 없어요. 공간을 줄이려면 필요 없는 사진을 지워 주세요.</p>' : ''}`;
+    ${!cat.orphan[1] ? '<p class="muted small" style="margin:12px 0 0">지울 수 있는 불필요한 파일이 없어요. 공간을 줄이려면 필요 없는 사진을 지워 주세요.</p>' : ''}`;
   if ($('#clOrph')) $('#clOrph').onclick = async () => {
     if (!confirm(`어디에도 쓰이지 않는 파일 ${orphans.length}개를 지울까요?`)) return;
     for (const id of orphans) await delFile(id);
-    toast('정리했어요. 사용 공간 숫자는 조금 뒤에 줄어들 수 있어요'); rerender();
-  };
-  if ($('#clPat')) $('#clPat').onclick = async () => {
-    if (!confirm(`예전에 올린 도안 파일 ${cat.pat[1]}개를 지울까요?\n도안 이름 칸에 적은 내용은 그대로 남아요. 되돌릴 수 없어요.`)) return;
-    for (const p of ps) if ((p.patterns || []).length) {
-      if (!p.patternName) p.patternName = p.patterns.map(x => x.name).join(', ');
-      for (const pt of p.patterns) await delFile(pt.fileId);
-      p.patterns = []; await saveP(p);
-    }
     toast('정리했어요. 사용 공간 숫자는 조금 뒤에 줄어들 수 있어요'); rerender();
   };
 }
