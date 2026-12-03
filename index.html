@@ -298,7 +298,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <div id="toast"></div>
 <script>
 'use strict';
-const VERSION = '0.4.6';
+const VERSION = '0.4.7';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -1168,8 +1168,10 @@ const KINDS = [
   { id: 'mitten', name: '장갑', kw: ['장갑', 'glove', 'mitten', '미튼', '벙어리', '워머'] },
   { id: 'scarf', name: '목도리', kw: ['목도리', '머플러', 'muffler', '스카프', 'scarf', '숄', 'shawl', '스누드', 'snood', '넥워머'] },
   { id: 'doll', name: '인형', kw: ['인형', 'doll', '아미구루미', 'amigurumi', '애착', '토끼', '곰', '키링'] },
-  { id: 'sweater', name: '스웨터', kw: ['스웨터', 'sweater', '풀오버', 'pullover', '니트', '베스트', 'vest', '탑', 'top', '티'] },
-  { id: 'yarn', name: '그 외', kw: [] },
+  { id: 'scrubber', name: '수세미', kw: ['수세미', '스크러버', 'scrubber', '행주', 'dishcloth', '설거지'] },
+  { id: 'yarnhook', name: '그 외 2', kw: ['코바늘', 'crochet', '모티브', 'motif', '그래니', 'granny'] },
+  { id: 'sweater', name: '스웨터', kw: ['스웨터', 'sweater', '풀오버', 'pullover', '니트', '베스트', 'vest', '탑', '티셔츠'] },
+  { id: 'yarn', name: '그 외 1', kw: [] },
 ];
 function autoKind(...texts) {
   const t = texts.filter(Boolean).join(' ').toLowerCase();
@@ -1243,10 +1245,24 @@ function drawKind(ctx, id, cx, cy, size) {
     ctx.beginPath(); ctx.ellipse(0, -22, 9, 6, 0, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(236,150,180,.45)'; ctx.beginPath(); ctx.arc(-48, -18, 11, 0, 7); ctx.arc(48, -18, 11, 0, 7); ctx.fill();
     vs(-30, 30, 74, 30);
+  } else if (id === 'scrubber') {
+    ctx.beginPath(); ctx.ellipse(0, -122, 20, 30, 0, 0, 7); ctx.strokeStyle = NC.acc; ctx.lineWidth = 7; ctx.stroke();
+    shape(() => { for (let i = 0; i <= 720; i++) { const a = i / 720 * Math.PI * 2, rr = 98 + 14 * Math.abs(Math.sin(a * 7)); const x = Math.sin(a) * rr, y = -Math.cos(a) * rr; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.closePath(); });
+    for (const [r, n] of [[78, 26], [52, 18], [28, 10]]) {
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.strokeStyle = NC.soft; ctx.lineWidth = 3; ctx.stroke();
+      for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; line([[Math.cos(a) * (r - 7), Math.sin(a) * (r - 7)], [Math.cos(a) * (r + 7), Math.sin(a) * (r + 7)]], NC.soft, 3.5); }
+    }
+    ctx.fillStyle = NC.soft; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill();
   } else {
-    ctx.strokeStyle = NC.brown; ctx.lineWidth = 9;
-    line([[-150, -140], [90, 150]], NC.brown, 9); line([[150, -140], [-90, 150]], NC.brown, 9);
-    ctx.fillStyle = NC.brown; ctx.beginPath(); ctx.arc(-150, -140, 10, 0, 7); ctx.arc(150, -140, 10, 0, 7); ctx.fill();
+    if (id === 'yarnhook') {
+      line([[-150, 142], [138, -134]], NC.brown, 9);
+      line([[-150, 142], [-84, 80]], NC.brown, 17);
+      ctx.fillStyle = NC.brown; ctx.beginPath(); ctx.ellipse(-104, 99, 16, 9, -0.76, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(132, -132, 9, -0.4, 2.4); ctx.strokeStyle = NC.brown; ctx.lineWidth = 7; ctx.stroke();
+    } else {
+      line([[-150, -140], [90, 150]], NC.brown, 9); line([[150, -140], [-90, 150]], NC.brown, 9);
+      ctx.fillStyle = NC.brown; ctx.beginPath(); ctx.arc(-150, -140, 10, 0, 7); ctx.arc(150, -140, 10, 0, 7); ctx.fill();
+    }
     shape(() => ctx.arc(0, 0, 104, 0, 7));
     ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 101, 0, 7); ctx.clip();
     ctx.strokeStyle = NC.soft; ctx.lineWidth = 4;
