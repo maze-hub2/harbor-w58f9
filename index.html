@@ -39,6 +39,9 @@ main{padding:14px 14px 0;max-width:680px;margin:0 auto}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(252,251,255,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #tabs a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:12px;padding:7px 0 6px}
 #tabs a b{display:block;font-size:22px;line-height:1.25}
+#tabs a b .ico{width:28px;height:28px;display:inline-block;vertical-align:top;margin-top:-1px}
+.rst{border:0;background:var(--chip);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:14px;flex:none}
+.calc-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #tabs a.on{color:var(--accent)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:12px}
 .muted{color:var(--muted)}.small{font-size:14px}.center{text-align:center}
@@ -291,14 +294,14 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <nav id="tabs">
   <a href="#/" data-tab="home"><b>🧶</b>홈</a>
   <a href="#/stash/yarn" data-tab="stash"><b>🧺</b>재고</a>
-  <a href="#/calc" data-tab="calc"><b>🧮</b>계산기</a>
+  <a href="#/calc" data-tab="calc"><b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="1.5" width="16" height="21" rx="3.5" fill="#6f6790"/><rect x="6.5" y="4" width="11" height="5" rx="1.5" fill="#d8f0de"/><g fill="#fff"><rect x="6.5" y="11" width="3" height="2.6" rx="1"/><rect x="10.5" y="11" width="3" height="2.6" rx="1"/><rect x="6.5" y="14.6" width="3" height="2.6" rx="1"/><rect x="10.5" y="14.6" width="3" height="2.6" rx="1"/><rect x="6.5" y="18.2" width="3" height="2.6" rx="1"/><rect x="10.5" y="18.2" width="3" height="2.6" rx="1"/></g><rect x="14.5" y="11" width="3" height="6.2" rx="1" fill="#f0a35e"/><rect x="14.5" y="18.2" width="3" height="2.6" rx="1" fill="#e8667d"/></svg></b>계산기</a>
   <a href="#/settings" data-tab="settings"><b>💾</b>백업</a>
 </nav>
 <div id="sheet"></div>
 <div id="toast"></div>
 <script>
 'use strict';
-const VERSION = '0.4.9';
+const VERSION = '0.4.10';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -1565,19 +1568,19 @@ function viewCalc() {
   setHeader('계산기');
   const f = (id, label) => `<label class="fld"><span>${label}</span><input id="${id}" type="text" inputmode="decimal"></label>`;
   app.innerHTML = `
-  <section class="card"><h2>📏 게이지 환산</h2>
+  <section class="card"><h2 class="calc-h"><span>📏 게이지 환산</span><button class="rst" data-rst="g">↺ 지우기</button></h2>
     <p class="muted small" style="margin-top:0">도안 게이지와 내 게이지가 다를 때 도안의 코수·단수를 내 게이지로 바꿔요. (10cm 기준)</p>
     <div class="g2">${f('g1', '도안 코수 / 10cm')}${f('g2', '도안 단수 / 10cm')}${f('g3', '내 코수 / 10cm')}${f('g4', '내 단수 / 10cm')}${f('g5', '도안에 나온 코수')}${f('g6', '도안에 나온 단수')}</div>
     <div class="res" id="gr"></div></section>
-  <section class="card"><h2>📐 치수로 코수·단수 구하기</h2>
+  <section class="card"><h2 class="calc-h"><span>📐 치수로 코수·단수 구하기</span><button class="rst" data-rst="s">↺ 지우기</button></h2>
     <div class="g2">${f('s1', '내 코수 / 10cm')}${f('s2', '내 단수 / 10cm')}${f('s3', '원하는 너비 (cm)')}${f('s4', '원하는 길이 (cm)')}</div>
     <div class="res" id="sr"></div></section>
-  <section class="card"><h2>➕ 코 늘림 · 줄임 균등 분배</h2>
+  <section class="card"><h2 class="calc-h"><span>➕ 코 늘림 · 줄임 균등 분배</span><button class="rst" data-rst="d">↺ 지우기</button></h2>
     <p class="muted small" style="margin-top:0">한 단 안에서 늘리거나 줄일 코를 고르게 나눠요.</p>
     <div class="g2">${f('d1', '지금 코수')}<label class="fld"><span>방법</span><select id="d2"><option>늘리기</option><option>줄이기</option></select></label></div>
     ${f('d3', '늘리거나 줄일 코수')}
     <div class="res" id="dr"></div></section>
-  <section class="card"><h2>🔁 단 간격 나누기</h2>
+  <section class="card"><h2 class="calc-h"><span>🔁 단 간격 나누기</span><button class="rst" data-rst="r">↺ 지우기</button></h2>
     <p class="muted small" style="margin-top:0">예: 40단 동안 6번 늘리기 → 몇 단마다 하면 될까?</p>
     <div class="g2">${f('r1', '총 단수')}${f('r2', '횟수')}</div>
     <div class="res" id="rr"></div></section>`;
@@ -1623,6 +1626,11 @@ function viewCalc() {
     $('#rr').innerHTML = rr;
   };
   $$('#app input, #app select').forEach(el => el.oninput = calc);
+  $$('[data-rst]').forEach(b => b.onclick = () => {
+    const sec = b.closest('section');
+    $$('input', sec).forEach(i => i.value = '');
+    calc(); const first = $('input', sec); if (first) first.focus();
+  });
   calc();
 }
 
