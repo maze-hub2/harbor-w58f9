@@ -246,6 +246,9 @@ dl.info dt{color:var(--muted)}dl.info dd{margin:0;white-space:pre-wrap;word-brea
 .useg{display:inline-flex;background:var(--chip);border-radius:12px;padding:3px}
 .useg button{border:0;background:none;border-radius:10px;padding:6px 14px;font-size:15px;color:var(--muted)}
 .useg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.orow.del{background:#fbeef1;color:var(--red)}
+.orow.del small{color:var(--red)}
+.orow button.wide{width:auto;padding:0 12px}
 .orow input{padding:8px 10px}
 .orow{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:6px}
 .orow span{flex:1}
@@ -325,7 +328,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <div id="toast"></div>
 <script>
 'use strict';
-const VERSION = '0.6.0';
+const VERSION = '0.6.2';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -1607,23 +1610,29 @@ async function viewNeedles(seg) {
   const gmap = new Map();
   for (const n of ns) { const g = n.brand || n.kind || n.cat || '기타'; if (!gmap.has(g)) gmap.set(g, []); gmap.get(g).push(n); }
   const order = ((await DB.get('meta', 'needleOrder')) || { list: [] }).list;
+  for (const g of order) if (!gmap.has(g)) gmap.set(g, []); // 바늘 없이 만든 세트
   const rank = g => { const i = order.indexOf(g); return i < 0 ? 1e6 : i; };
   const groups = [...gmap.entries()].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0], 'ko'));
   let openG = new Set(); try { openG = new Set(JSON.parse(localStorage.getItem('knit-open-needles') || '[]')); } catch (e) {}
   const saveOpen = () => { try { localStorage.setItem('knit-open-needles', JSON.stringify([...openG])); } catch (e) {} };
+  const isSet = g => !gmap.get(g).length || gmap.get(g).some(n => n.brand === g);
   const item = n => `<div class="card item" data-id="${n.id}"><div class="th">${needleIcon(n.kind, n.cat)}</div><div class="mid"><div class="t">${esc(n.size || '호수 미입력')}${n.length ? ` <span class="muted small">${esc(n.length)}</span>` : ''}</div>
     <div class="muted small">${esc([n.brand ? (n.kind || n.cat) : '', n.memo].filter(Boolean).join(' · '))}</div></div>${n.qty > 1 ? `<span class="muted">×${n.qty}</span>` : ''}</div>`;
-  app.innerHTML = seg + `<div class="sec-h" style="margin:0 4px 10px"><span class="muted small">바늘 ${ns.length}개 · 세트를 누르면 펼쳐져요</span>${groups.length ? '<button class="link sm" id="ord">세트 편집</button>' : ''}</div>` +
-    (groups.map(([g, l]) => `<details class="ngrp" data-g="${esc(g)}" ${openG.has(g) ? 'open' : ''}><summary><b>${esc(g)}</b><span class="muted small">${[...new Set(l.map(x => x.kind || x.cat))].join(' · ')} · ${l.length}개</span></summary>${l.map(item).join('')}</details>`).join('')
+  app.innerHTML = seg + `<div class="sec-h" style="margin:0 4px 10px"><span class="muted small">바늘 ${ns.length}개 · 세트를 누르면 펼쳐져요</span><button class="link sm" id="ord">세트 편집</button></div>` +
+    (groups.map(([g, l]) => `<details class="ngrp" data-g="${esc(g)}" ${openG.has(g) ? 'open' : ''}><summary><b>${esc(g)}</b><span class="muted small">${l.length ? [...new Set(l.map(x => x.kind || x.cat))].join(' · ') + ' · ' : ''}${l.length}개</span></summary>${l.map(item).join('')}${isSet(g) ? `<button class="dash" data-addto="${esc(g)}" style="margin:8px 0 12px">＋ 이 세트에 바늘 추가</button>` : ''}</details>`).join('')
     || '<div class="empty"><b>🪡</b>가지고 있는 바늘을 기록해 보세요.<br>프로젝트 시작 전에 호수 확인할 때 편해요.</div>') +
     '<button class="fab" id="add">＋ 바늘 추가</button>';
   $$('details.ngrp').forEach(d => d.ontoggle = () => { d.open ? openG.add(d.dataset.g) : openG.delete(d.dataset.g); saveOpen(); });
   // 세트 편집: 순서 바꾸기 + 이름 바꾸기
   if ($('#ord')) $('#ord').onclick = async () => {
-    const list = groups.map(([g]) => ({ from: g, name: g, brand: gmap.get(g).some(n => n.brand === g) }));
+    const list = groups.map(([g]) => ({ from: g, name: g, brand: isSet(g), count: gmap.get(g).filter(n => n.brand === g).length, del: false }));
     const draw = () => {
-      $('#olist').innerHTML = list.map((x, i) => `<div class="orow"><span>${esc(x.name)}${x.name !== x.from ? ` <small class="muted">(${esc(x.from)})</small>` : ''}</span>
-        ${x.brand ? `<button data-rn="${i}" aria-label="이름 바꾸기">✏️</button>` : ''}<button data-up="${i}" ${i ? '' : 'disabled'} aria-label="위로">▲</button><button data-dn="${i}" ${i < list.length - 1 ? '' : 'disabled'} aria-label="아래로">▼</button></div>`).join('');
+      $('#olist').innerHTML = list.map((x, i) => x.del
+        ? `<div class="orow del"><span><s>${esc(x.from)}</s> <small>· ${x.count ? `바늘 ${x.count}개 ` : ''}삭제 예정</small></span><button class="wide" data-undo="${i}">되돌리기</button></div>`
+        : `<div class="orow"><span>${esc(x.name)}${x.name !== x.from ? ` <small class="muted">(${esc(x.from)})</small>` : ''}</span>
+        ${x.brand ? `<button data-rn="${i}" aria-label="이름 바꾸기">✏️</button><button data-dl="${i}" aria-label="세트 삭제">🗑</button>` : ''}<button data-up="${i}" ${i ? '' : 'disabled'} aria-label="위로">▲</button><button data-dn="${i}" ${i < list.length - 1 ? '' : 'disabled'} aria-label="아래로">▼</button></div>`).join('');
+      $$('[data-dl]').forEach(b => b.onclick = () => { const x = list[+b.dataset.dl]; if (x.isNew) list.splice(+b.dataset.dl, 1); else x.del = true; draw(); });
+      $$('[data-undo]').forEach(b => b.onclick = () => { list[+b.dataset.undo].del = false; draw(); });
       $$('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [list[i - 1], list[i]] = [list[i], list[i - 1]]; draw(); });
       $$('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [list[i + 1], list[i]] = [list[i], list[i + 1]]; draw(); });
       $$('[data-rn]').forEach(b => b.onclick = () => {
@@ -1635,23 +1644,39 @@ async function viewNeedles(seg) {
         $('.ok', row).onclick = done; inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) done(); };
       });
     };
-    openSheet(`<h3>세트 편집</h3><p class="muted small" style="margin-top:-4px">▲▼로 순서를 바꾸고, ✏️로 세트 이름을 바꿔요.</p><div id="olist"></div>
+    openSheet(`<h3>세트 편집</h3><p class="muted small" style="margin-top:-4px">▲▼ 순서 바꾸기 · ✏️ 이름 바꾸기 · 🗑 세트 삭제<br>다른 세트와 같은 이름으로 바꾸면 두 세트가 하나로 합쳐져요.</p><div id="olist"></div>
+      <div class="madd" style="margin-top:6px"><input id="onew" placeholder="새 세트 이름 예: 클로버 대나무" autocomplete="off"><button class="link" id="oadd" style="flex:none">＋ 세트 추가</button></div>
       <div class="sbtns"><span style="flex:1"></span><button class="btn ghost" id="oc">취소</button><button class="btn" id="ok">저장</button></div>`);
     draw();
+    const addSet = () => {
+      const v = $('#onew').value.trim(); if (!v) return toast('세트 이름을 적어 주세요');
+      if (list.some(x => !x.del && x.name === v)) return toast('이미 있는 세트 이름이에요');
+      list.push({ from: v, name: v, brand: true, count: 0, del: false, isNew: true }); $('#onew').value = ''; draw();
+    };
+    $('#oadd').onclick = addSet;
+    $('#onew').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addSet(); } };
     $('#oc').onclick = closeSheet;
     $('#ok').onclick = async () => {
-      for (const x of list) if (x.name !== x.from && x.brand) {
-        for (const n of gmap.get(x.from)) if (n.brand === x.from) { n.brand = x.name; await DB.put('needles', n); }
+      if ($('#onew').value.trim()) addSet();
+      const dels = list.filter(x => x.del);
+      const delN = dels.reduce((a, x) => a + x.count, 0);
+      if (dels.length && !confirm(`세트 ${dels.length}개${delN ? `와 그 안의 바늘 ${delN}개` : ''}를 삭제할까요?\n되돌릴 수 없어요.`)) return;
+      for (const x of dels) {
+        for (const n of gmap.get(x.from) || []) if (n.brand === x.from) await DB.del('needles', n.id);
+        openG.delete(x.from);
+      }
+      for (const x of list) if (!x.del && x.name !== x.from && x.brand) {
+        for (const n of gmap.get(x.from) || []) if (n.brand === x.from) { n.brand = x.name; await DB.put('needles', n); }
         if (openG.delete(x.from)) openG.add(x.name);
       }
       saveOpen();
-      await DB.put('meta', { id: 'needleOrder', list: list.map(x => x.name) });
+      await DB.put('meta', { id: 'needleOrder', list: [...new Set(list.filter(x => !x.del).map(x => x.name))] });
       closeSheet(); toast('세트를 정리했어요'); rerender();
     };
   };
-  const brands = groups.map(([g]) => g).filter(g => ns.some(n => n.brand === g));
-  const editN = async n => {
-    const r = await needleSheet(n, brands);
+  const brands = groups.map(([g]) => g).filter(isSet);
+  const editN = async (n, preset) => {
+    const r = await needleSheet(n, brands, preset);
     if (!r) return;
     if (r === 'delete') { await DB.del('needles', n.id); return rerender(); }
     if (n) { Object.assign(n, r[0]); await DB.put('needles', n); }
@@ -1660,6 +1685,7 @@ async function viewNeedles(seg) {
     rerender();
   };
   $('#add').onclick = () => editN(null);
+  $$('[data-addto]').forEach(b => b.onclick = () => editN(null, b.dataset.addto));
   $$('.item').forEach(el => el.onclick = () => editN(ns.find(x => x.id === el.dataset.id)));
 }
 
@@ -1696,13 +1722,13 @@ function sizeOptions(st) {
   const lens = Array.isArray(c.len) ? c.len : (c.len[st.ctype] || c.len.S);
   return lens.map(l => ({ label: `${l}cm`, size: `${st.ctype ? st.ctype + ' · ' : ''}${l}cm`, mm: l }));
 }
-function needleSheet(n, brands) {
+function needleSheet(n, brands, preset) {
   return new Promise(res => {
     const isNew = !n;
     const st = n ? {
       cat: n.cat || '대바늘', kind: n.kind || '', brand: n.brand || '', ctype: n.ctype || '', length: n.length || '', qty: n.qty || 1, memo: n.memo || '',
       unit: /호/.test(n.size || '') ? '호' : 'mm', sel: new Set(), custom: '',
-    } : { cat: '대바늘', kind: '', brand: brands[0] || '', ctype: '', length: '', qty: 1, memo: '', unit: 'mm', sel: new Set(), custom: '' };
+    } : { cat: '대바늘', kind: '', brand: preset || brands[0] || '', ctype: '', length: '', qty: 1, memo: '', unit: 'mm', sel: new Set(), custom: '' };
     if (n) {
       const norm = x => String(x || '').replace(/(\d)\.0(?=\s*mm|\s*cm|\))/g, '$1').replace(/\s+/g, '');
       const hit = sizeOptions(st).find(o => norm(o.size) === norm(n.size));
