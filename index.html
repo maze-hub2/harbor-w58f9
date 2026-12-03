@@ -235,6 +235,13 @@ dl.info dt{color:var(--muted)}dl.info dd{margin:0;white-space:pre-wrap;word-brea
 .qty{display:flex;align-items:center;gap:6px}
 .qty button{width:34px;height:34px;border-radius:10px;border:0;background:var(--chip);font-size:18px}
 .qty b{min-width:26px;text-align:center}
+.ngrp{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:10px;padding:0 10px}
+.ngrp summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 6px;cursor:pointer}
+.ngrp summary::-webkit-details-marker{display:none}
+.ngrp summary b{font-size:18px}
+.ngrp summary::after{content:'▾';color:var(--muted);margin-left:4px}
+.ngrp[open] summary::after{content:'▴'}
+.ngrp .card{border:0;border-top:1px solid var(--line);border-radius:0;margin:0;padding:12px 6px}
 .grp{font-size:14px;color:var(--muted);margin:14px 4px 6px}
 /* 폼 */
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px}
@@ -301,7 +308,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <div id="toast"></div>
 <script>
 'use strict';
-const VERSION = '0.4.11';
+const VERSION = '0.5.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -525,7 +532,7 @@ function formSheet(title, fields, values = {}, opts = {}) {
       e.preventDefault();
       const out = {};
       for (const f of fields) {
-        const el = form.elements[f.k];
+        const el = form.querySelector(`[name="${f.k}"]`);
         if (f.type === 'file') out[f.k] = el.files[0];
         else if (f.type === 'toggle') out[f.k] = el.checked;
         else if (f.type === 'number') { const n = parseFloat(el.value); out[f.k] = isFinite(n) ? n : ''; }
@@ -934,7 +941,7 @@ async function viewProject(id) {
   };
   $('#lnN').onclick = async () => {
     if (!needles.length) return toast('재고 탭에서 바늘을 먼저 등록해 주세요');
-    const r = await pickSheet('사용한 바늘', needles.map(n => ({ id: n.id, t: needleLabel(n) })), Object.fromEntries(p.needleIds.map(i => [i, ''])));
+    const r = await pickSheet('사용한 바늘', needles.map(n => ({ id: n.id, t: needleLabel(n) })).sort((a, b) => a.t.localeCompare(b.t, 'ko', { numeric: true })), Object.fromEntries(p.needleIds.map(i => [i, ''])));
     if (r) { p.needleIds = Object.keys(r); await saveP(p); rerender(); }
   };
   $('#addPh').onchange = async e => {
@@ -950,7 +957,7 @@ async function viewProject(id) {
   });
 }
 const yarnLabel = y => [y.name || '이름 없는 실', y.color, y.weight, y.fiber].filter(Boolean).join(' · ');
-const needleLabel = n => [n.kind, n.size, n.length].filter(Boolean).join(' ');
+const needleLabel = n => [n.brand, n.kind, n.size, n.length].filter(Boolean).join(' ');
 function pickSheet(title, items, sel, unit) {
   return new Promise(res => {
     openSheet(`<h3>${esc(title)}</h3>${items.map(it => `<label class="chk"><input type="checkbox" data-id="${it.id}" ${it.id in sel ? 'checked' : ''}><span>${esc(it.t)}</span>${unit ? `<input class="q" data-q="${it.id}" inputmode="decimal" placeholder="사용 ${unit}" value="${esc(sel[it.id] ?? '')}">` : ''}</label>`).join('')}
@@ -1495,7 +1502,7 @@ async function viewSearch() {
 }
 
 /* ================= 실·바늘 재고 ================= */
-const NEEDLE_KINDS = ['대바늘', '줄바늘', '양면바늘', '코바늘', '기타'];
+const NEEDLE_KINDS = ['대바늘', '줄바늘', '교체형 팁', '케이블', '양면바늘', '코바늘', '기타'];
 async function viewStash(tab) {
   setHeader('재고');
   const seg = `<div class="seg"><a href="#/stash/yarn" class="${tab === 'yarn' ? 'on' : ''}">🧶 실</a><a href="#/stash/needle" class="${tab === 'needle' ? 'on' : ''}">🪡 바늘</a></div>`;
@@ -1540,27 +1547,65 @@ async function viewStash(tab) {
   });
 }
 async function viewNeedles(seg) {
-  const ns = (await DB.all('needles')).sort((a, b) => (parseFloat(a.size) || 99) - (parseFloat(b.size) || 99));
-  const groups = NEEDLE_KINDS.map(k => [k, ns.filter(n => (n.kind || '기타') === k)]).filter(([, l]) => l.length);
-  app.innerHTML = seg + (groups.map(([k, l]) => `<div class="grp">${k} ${l.length}</div>` + l.map(n =>
-    `<div class="card item" data-id="${n.id}"><div class="th">🪡</div><div class="mid"><div class="t">${esc(n.size || '호수 미입력')}${n.length ? ` <span class="muted small">${esc(n.length)}</span>` : ''}</div>
-    ${n.memo ? `<div class="muted small">${esc(n.memo)}</div>` : ''}</div>${n.qty > 1 ? `<span class="muted">×${n.qty}</span>` : ''}</div>`).join('')).join('')
+  const ns = (await DB.all('needles')).sort((a, b) => NEEDLE_KINDS.indexOf(a.kind) - NEEDLE_KINDS.indexOf(b.kind) || (parseFloat(a.size) || 99) - (parseFloat(b.size) || 99));
+  // 브랜드·세트별로 묶고, 브랜드가 없으면 종류별로 묶음
+  const gmap = new Map();
+  for (const n of ns) { const g = n.brand || n.kind || '기타'; if (!gmap.has(g)) gmap.set(g, []); gmap.get(g).push(n); }
+  const groups = [...gmap.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ko'));
+  let openG = new Set(); try { openG = new Set(JSON.parse(localStorage.getItem('knit-open-needles') || '[]')); } catch (e) {}
+  const item = n => `<div class="card item" data-id="${n.id}"><div class="th">${n.kind === '코바늘' ? '🪝' : n.kind === '케이블' ? '➰' : '🪡'}</div><div class="mid"><div class="t">${esc(n.size || '호수 미입력')}${n.length ? ` <span class="muted small">${esc(n.length)}</span>` : ''}</div>
+    <div class="muted small">${esc([n.brand ? n.kind : '', n.memo].filter(Boolean).join(' · '))}</div></div>${n.qty > 1 ? `<span class="muted">×${n.qty}</span>` : ''}</div>`;
+  app.innerHTML = seg + `<p class="muted small" style="margin:0 4px 10px">바늘 ${ns.length}개 · 세트를 누르면 펼쳐져요</p>` +
+    (groups.map(([g, l]) => `<details class="ngrp" data-g="${esc(g)}" ${openG.has(g) ? 'open' : ''}><summary><b>${esc(g)}</b><span class="muted small">${[...new Set(l.map(x => x.kind))].join(' · ')} · ${l.length}개</span></summary>${l.map(item).join('')}</details>`).join('')
     || '<div class="empty"><b>🪡</b>가지고 있는 바늘을 기록해 보세요.<br>프로젝트 시작 전에 호수 확인할 때 편해요.</div>') +
     '<button class="fab" id="add">＋ 바늘 추가</button>';
-  const fields = [
+  $$('details.ngrp').forEach(d => d.ontoggle = () => {
+    d.open ? openG.add(d.dataset.g) : openG.delete(d.dataset.g);
+    try { localStorage.setItem('knit-open-needles', JSON.stringify([...openG])); } catch (e) {}
+  });
+  const brands = [...new Set(ns.map(n => n.brand).filter(Boolean))];
+  const fields = isNew => [
+    { k: 'brand', label: '브랜드 · 세트', placeholder: brands.length ? `예: ${brands[0]}` : '예: 치아오구 스틸' },
     { k: 'kind', label: '종류', type: 'select', options: NEEDLE_KINDS },
-    { k: 'size', label: '호수 / 굵기', placeholder: '예: 4.5mm 또는 6호' },
+    { k: 'size', label: '호수 / 굵기', placeholder: '예: 4.5mm 또는 6/0호', hint: isNew ? '여러 개를 한 번에 넣으려면 쉼표로 나눠 적어요. 예: 3.5mm, 4mm, 4.5mm' : '' },
     { k: 'length', label: '길이', placeholder: '예: 80cm' },
-    { k: 'qty', label: '개수', type: 'number' }, { k: 'memo', label: '메모', placeholder: '예: 소재, 브랜드' }];
+    { k: 'qty', label: '개수', type: 'number' }, { k: 'memo', label: '메모', placeholder: '예: 소재, 특징' }];
   const editN = async n => {
-    const isNew = !n; n = n || { id: uid(), kind: '대바늘', qty: 1 };
-    const r = await formSheet(isNew ? '바늘 추가' : '바늘 편집', fields, n, { del: !isNew, delMsg: '이 바늘을 삭제할까요?' });
+    const isNew = !n; n = n || { id: uid(), kind: '줄바늘', qty: 1, brand: brands[0] || '' };
+    const r = await formSheet(isNew ? '바늘 추가' : '바늘 편집', fields(isNew), n, { del: !isNew, delMsg: '이 바늘을 삭제할까요?' });
     if (!r) return;
     if (r === 'delete') { await DB.del('needles', n.id); return rerender(); }
-    Object.assign(n, r.values); await DB.put('needles', n); rerender();
+    const v = r.values; v.brand = v.brand.trim();
+    const sizes = isNew ? v.size.split(',').map(x => x.trim()).filter(Boolean) : [v.size];
+    if (sizes.length > 1) {
+      for (const sz of sizes) await DB.put('needles', { ...v, id: uid(), size: /^[\d.]+$/.test(sz) && v.kind !== '케이블' ? sz + 'mm' : sz });
+      toast(`바늘 ${sizes.length}개를 넣었어요`);
+    } else { Object.assign(n, v); await DB.put('needles', n); }
+    if (v.brand) { openG.add(v.brand); try { localStorage.setItem('knit-open-needles', JSON.stringify([...openG])); } catch (e) {} }
+    rerender();
   };
   $('#add').onclick = () => editN(null);
   $$('.item').forEach(el => el.onclick = () => editN(ns.find(x => x.id === el.dataset.id)));
+}
+
+// 처음 한 번만: 가지고 있는 바늘 세트를 재고에 넣어 둠
+const NEEDLE_SEED = [
+  ...['1.5', '1.75', '2.0', '2.25', '2.5', '2.75', '3.0', '3.25', '3.5', '3.75', '4.0', '4.5', '5.0', '5.5']
+    .map(mm => ({ brand: '치아오구 스틸', kind: '줄바늘', size: mm + 'mm', length: '', memo: '레드 레이스 · 길이는 편집에서 적어 주세요' })),
+  ...[['3.0', '2.5'], ['3.25', '3'], ['3.5', '4'], ['3.75', '5'], ['4.0', '6'], ['4.5', '7'], ['5.0', '8'], ['5.5', '9'], ['6.0', '10'], ['8.0', '11']]
+    .map(([mm, us]) => ({ brand: '랜턴문 에어룸', kind: '교체형 팁', size: `${mm}mm (US ${us})`, length: '팁 13cm', memo: '에보니' })),
+  ...['60cm', '80cm', '100cm'].map(l => ({ brand: '랜턴문 에어룸', kind: '케이블', size: l, length: '', qty: 2, memo: '스위블·고정 각 1개' })),
+  ...['3.5', '4.0', '4.5', '5.0', '5.5', '6.0', '7.0', '8.0', '9.0', '10.0', '12.0']
+    .map(mm => ({ brand: '니트프로 진저 스페셜', kind: '교체형 팁', size: mm + 'mm', length: '팁 10cm', memo: '' })),
+  ...['40cm', '50cm'].map(l => ({ brand: '니트프로 진저 스페셜', kind: '케이블', size: l, length: '', qty: 2, memo: '완성 길이 기준' })),
+  ...[['2/0', '2.0'], ['3/0', '2.2'], ['4/0', '2.5'], ['5/0', '3.0'], ['6/0', '3.5'], ['7/0', '4.0'], ['7.5/0', '4.5'], ['8/0', '5.0'], ['9/0', '5.5'], ['10/0', '6.0']]
+    .map(([ho, mm]) => ({ brand: '튤립', kind: '코바늘', size: `${ho}호 (${mm}mm)`, length: '', memo: '' })),
+];
+async function seedNeedles() {
+  if (await DB.get('meta', 'needleSeed')) return;
+  for (const n of NEEDLE_SEED) await DB.put('needles', { qty: 1, ...n, id: uid() });
+  await DB.put('meta', { id: 'needleSeed', at: Date.now(), count: NEEDLE_SEED.length });
+  setTimeout(() => toast(`가지고 계신 바늘 ${NEEDLE_SEED.length}개를 재고에 넣어 뒀어요`), 800);
 }
 
 /* ================= 계산기 ================= */
@@ -1805,6 +1850,7 @@ async function loadUserFont(file) {
   try { await DB.open(); }
   catch (e) { app.innerHTML = '<div class="card">이 브라우저에서는 저장소를 열 수 없어요. Safari에서 열어 주세요.</div>'; return; }
   await migrate();
+  await seedNeedles();
   await applyUserFont();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
