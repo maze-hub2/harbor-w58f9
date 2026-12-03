@@ -442,6 +442,24 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 .pgsel button.on::after{content:'✓';position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;line-height:22px;text-align:center}
 .btn.red{background:var(--red)}
 .btn:disabled{opacity:.4}
+.marker.moving{transition:none}
+.psub button.hold{min-width:44px;font-size:16px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+.calb{background:#fff8d6;border:1.5px solid #f0d36a;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:15px}
+.calb p{margin:0 0 8px}
+.calb div{display:flex;gap:8px;justify-content:flex-end}
+.calb .btn{padding:8px 14px;font-size:15px}
+.npsel{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;min-height:28px;align-items:center}
+.npsel button{border:0;background:var(--soft);color:var(--ink);border-radius:99px;padding:4px 10px;font:inherit;font-size:14px}
+.npsel button b{color:var(--accent);font-weight:normal;margin-left:2px}
+.nplist{max-height:46vh;overflow:auto;margin-bottom:6px}
+.npg{border-bottom:1px solid var(--line)}
+.npg-h{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:11px 4px;font:inherit;color:var(--ink);text-align:left}
+.npg-h b{font-weight:normal;font-size:17px}
+.npg-h small{color:var(--muted)}
+.npg-h em{font-style:normal;background:var(--accent);color:#fff;border-radius:99px;padding:0 8px;font-size:13px}
+.npg-h i{margin-left:auto;font-style:normal;color:var(--muted)}
+.npg.open{background:var(--soft2);border-radius:12px}
+.npg .chk{margin:0 6px 6px}
 </style>
 </head>
 <body>
@@ -458,7 +476,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <script>
 try { if (localStorage.getItem('knit-basefont') === 'jua') document.documentElement.style.setProperty('--font', `'Jua', -apple-system, "Apple SD Gothic Neo", sans-serif`); } catch (e) {}
 'use strict';
-const VERSION = '0.8.0';
+const VERSION = '0.8.1';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -1164,8 +1182,8 @@ async function viewProject(id) {
   };
   $('#lnN').onclick = async () => {
     if (!needles.length) return toast('재고 탭에서 바늘을 먼저 등록해 주세요');
-    const r = await pickSheet('사용한 바늘', needles.map(n => ({ id: n.id, t: needleLabel(n) })).sort((a, b) => a.t.localeCompare(b.t, 'ko', { numeric: true })), Object.fromEntries(p.needleIds.map(i => [i, ''])));
-    if (r) { p.needleIds = Object.keys(r); await saveP(p); rerender(); }
+    const r = await needlePick(needles, p.needleIds);
+    if (r) { p.needleIds = r; await saveP(p); rerender(); }
   };
   $('#addPat').onchange = async e => {
     const files = [...e.target.files]; e.target.value = '';
@@ -1193,6 +1211,55 @@ async function viewProject(id) {
 }
 const yarnLabel = y => [y.name || '이름 없는 실', y.color, y.weight, y.fiber].filter(Boolean).join(' · ');
 const needleLabel = n => [n.brand, n.kind, n.size, n.length].filter(Boolean).join(' ');
+// 바늘 고르기: 대바늘·코바늘·케이블로 나누고, 같은 굵기끼리 접었다 펴는 묶음으로 보여 줘요. 찾기 칸으로 바로 걸러요.
+function needlePick(needles, ids) {
+  return new Promise(res => {
+    const catOf = n => ['대바늘', '코바늘', '케이블'].includes(n.cat) ? n.cat : '대바늘';
+    const sel = new Set(ids.filter(id => needles.some(n => n.id === id)));
+    const cats = ['대바늘', '코바늘', '케이블'].filter(c => needles.some(n => catOf(n) === c));
+    let cat = cats[0], q = '';
+    const firstSel = needles.find(n => sel.has(n.id)); if (firstSel) cat = catOf(firstSel);
+    const open = new Set();
+    const mmTxt = v => `${+v.toFixed(2)}mm`;
+    const keyOf = n => catOf(n) === '케이블' ? (n.length || n.size || '기타') : String(sizeMM(n));
+    const titleOf = (k, list) => {
+      if (catOf(list[0]) === '케이블') return k;
+      const v = +k; if (v >= 999) return list[0].size || '기타';
+      const ho = list.map(n => (String(n.size || '').match(/\d+(?:\.\d+)?\/0호|\d+(?:\.\d+)?호/) || [])[0]).find(Boolean);
+      return mmTxt(v) + (ho ? ` · ${ho}` : '');
+    };
+    openSheet(`<h3>사용한 바늘</h3>
+      <div class="npsel" id="npSel"></div>
+      ${cats.length > 1 ? `<div class="useg" id="npCat" style="margin-bottom:8px">${cats.map(c => `<button data-c="${c}">${c}</button>`).join('')}</div>` : ''}
+      <input id="npQ" placeholder="굵기나 브랜드로 찾기 (예: 4.5, 치아오구)" autocomplete="off" style="margin-bottom:8px">
+      <div class="nplist" id="npList"></div>
+      <div class="sbtns"><span style="flex:1"></span><button class="btn ghost" id="np0">취소</button><button class="btn" id="np1">저장</button></div>`, () => res(null));
+    const draw = () => {
+      $('#npSel').innerHTML = sel.size ? [...sel].map(id => needles.find(n => n.id === id)).filter(Boolean).sort((a, b) => sizeMM(a) - sizeMM(b))
+        .map(n => `<button data-x="${n.id}">${esc(needleLabel(n))} <b>✕</b></button>`).join('') : '<span class="muted small">아직 고른 바늘이 없어요</span>';
+      $$('#npCat [data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === cat));
+      const qq = q.trim().toLowerCase();
+      const list = needles.filter(n => catOf(n) === cat && (!qq || [needleLabel(n), n.memo, String(sizeMM(n))].join(' ').toLowerCase().includes(qq)));
+      const groups = new Map();
+      for (const n of list) { const k = keyOf(n); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(n); }
+      const keys = [...groups.keys()].sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) || String(a).localeCompare(String(b), 'ko', { numeric: true }));
+      $('#npList').innerHTML = keys.length ? keys.map(k => {
+        const g = groups.get(k).sort((a, b) => (a.brand || '').localeCompare(b.brand || '', 'ko') || (a.kind || '').localeCompare(b.kind || '', 'ko'));
+        const on = g.filter(n => sel.has(n.id)).length, isOpen = open.has(k) || !!qq;
+        return `<div class="npg ${isOpen ? 'open' : ''}"><button class="npg-h" data-g="${esc(k)}"><b>${esc(titleOf(k, g))}</b><small>${g.length}개</small>${on ? `<em>✓ ${on}</em>` : ''}<i>${isOpen ? '▴' : '▾'}</i></button>
+          ${isOpen ? g.map(n => `<label class="chk"><input type="checkbox" data-id="${n.id}" ${sel.has(n.id) ? 'checked' : ''}><span>${esc([n.brand, n.kind, n.length].filter(Boolean).join(' · ') || needleLabel(n))}${n.memo ? `<small class="muted"> · ${esc(n.memo)}</small>` : ''}</span></label>`).join('') : ''}</div>`;
+      }).join('') : '<p class="muted small center">맞는 바늘이 없어요</p>';
+      $$('#npSel [data-x]').forEach(b => b.onclick = () => { sel.delete(b.dataset.x); draw(); });
+      $$('#npList [data-g]').forEach(b => b.onclick = () => { const k = b.dataset.g; open.has(k) ? open.delete(k) : open.add(k); draw(); });
+      $$('#npList input[type=checkbox]').forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.id) : sel.delete(c.dataset.id); draw(); });
+    };
+    $$('#npCat [data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; draw(); });
+    $('#npQ').oninput = e => { q = e.target.value; draw(); };
+    $('#np0').onclick = () => { closeSheet(); res(null); };
+    $('#np1').onclick = () => { closeSheet(); res([...sel]); };
+    draw();
+  });
+}
 function pickSheet(title, items, sel, unit) {
   return new Promise(res => {
     openSheet(`<h3>${esc(title)}</h3>${items.map(it => `<label class="chk"><input type="checkbox" data-id="${it.id}" ${it.id in sel ? 'checked' : ''}><span>${esc(it.t)}</span>${unit ? `<input class="q" data-q="${it.id}" inputmode="decimal" placeholder="사용 ${unit}" value="${esc(sel[it.id] ?? '')}">` : ''}</label>`).join('')}
@@ -1435,6 +1502,13 @@ async function viewPattern(pid, idx) {
   const Wd = () => pin.offsetWidth;
   const maxY = () => pin.offsetHeight / Wd();
   const clampY = v => Math.max(0, Math.min(maxY(), v));
+  // 줄 간격: 페이지마다 맞출 수 있어요 (안 맞춘 페이지는 도안 전체 값, 그것도 없으면 줄 굵기)
+  const pageAt = y => { const W = Wd(); let k = 0; $$('.pg', pin).forEach((el, i) => { if (el.offsetTop / W <= y) k = i; }); return k; };
+  const pitch = (y = pt.markerY) => pt.pages[pageAt(y)].pitch || pt.pitch || pt.markerH;
+  const followMarker = () => {
+    const W = Wd(), t = (pt.markerY - pt.markerH / 2) * W, b = (pt.markerY + pt.markerH / 2) * W;
+    if (t < pv.scrollTop + 10) pv.scrollTop = t - 10; else if (b > pv.scrollTop + pv.clientHeight - 10) pv.scrollTop = b - pv.clientHeight + 10;
+  };
   const place = () => {
     const W = Wd();
     mk.hidden = !pt.markerOn;
@@ -1480,7 +1554,7 @@ async function viewPattern(pid, idx) {
     const before = c.rows; await setRows(p, c, c.rows + d);
     const moved = c.rows - before;
     if (moved && pt.link !== 'off' && pt.markerOn) {
-      pt.markerY = clampY(pt.markerY + (pt.link === 'up' ? -1 : 1) * moved * pt.markerH);
+      pt.markerY = clampY(pt.markerY + (pt.link === 'up' ? -1 : 1) * moved * pitch());
       place(); showMarker(); await save();
     }
     paint();
@@ -1494,12 +1568,13 @@ async function viewPattern(pid, idx) {
     $$('[data-md]').forEach(b => b.classList.toggle('on', b.dataset.md === patMode));
     pin.classList.toggle('penmode', patMode === 'pen');
     const el = $('#psub');
-    if (patMode === 'view') el.innerHTML = `<button id="mup" aria-label="줄 표시 위로">▲</button><button id="mdn" aria-label="줄 표시 아래로">▼</button>
-      <span class="grp">줄 높이<button id="hm">−</button><button id="hp">＋</button></span>
+    if (patMode === 'view') el.innerHTML = `<button id="mup" class="hold" aria-label="줄 표시 위로 (꾹 누르면 계속)">▲</button><button id="mdn" class="hold" aria-label="줄 표시 아래로 (꾹 누르면 계속)">▼</button>
+      <button id="mcal" class="${pt.pages[pageAt(pt.markerY)].pitch ? 'on' : ''}">📐 줄 간격 맞추기</button>
       <button id="mlink" class="${pt.link !== 'off' ? 'on' : ''}">${LINK[pt.link]}</button>
+      <span class="grp">굵기<button id="hm">−</button><button id="hp">＋</button></span>
       <button id="mdim" class="${pt.dim ? 'on' : ''}">주변 흐리게</button><button id="mon">${pt.markerOn ? '줄 표시 끄기' : '줄 표시 켜기'}</button>`;
     else if (patMode === 'pen') el.innerHTML = PENS.map((x, i) => `<button class="pc ${penI === i ? 'on' : ''}" data-pen="${i}" style="--pc:${x.c}"><i></i>${x.n}</button>`).join('')
-      + `<button data-pen="er" class="${penI === 'er' ? 'on' : ''}">🧽 지우개</button><button id="pundo">↶ 되돌리기</button><button id="pclr">모두 지우기</button>`;
+      + `<button data-pen="er" class="${penI === 'er' ? 'on' : ''}">🧽 지우개</button><button id="pundo">↶ 되돌리기</button><button id="pclr">🗑 모두 지우기</button>`;
     else el.innerHTML = `<button id="ron" class="${pt.ruler.on ? 'on' : ''}">${pt.ruler.on ? '자 숨기기' : '자 보이기'}</button>
       <button data-rd="h" class="${pt.ruler.dir === 'h' ? 'on' : ''}">━ 가로</button><button data-rd="v" class="${pt.ruler.dir === 'v' ? 'on' : ''}">┃ 세로</button>
       <span class="muted small" style="flex:none">자를 끌거나, 도안을 탭해서 옮겨요</span>`;
@@ -1507,8 +1582,8 @@ async function viewPattern(pid, idx) {
   };
   const bindSub = () => {
     if (patMode === 'view') {
-      $('#mup').onclick = async () => { pt.markerY = clampY(pt.markerY - pt.markerH); place(); showMarker(); await save(); };
-      $('#mdn').onclick = async () => { pt.markerY = clampY(pt.markerY + pt.markerH); place(); showMarker(); await save(); };
+      holdMove($('#mup'), -1); holdMove($('#mdn'), 1);
+      $('#mcal').onclick = () => startCal();
       $('#hm').onclick = async () => { pt.markerH = Math.max(0.005, pt.markerH * 0.92); place(); await save(); };
       $('#hp').onclick = async () => { pt.markerH = Math.min(0.4, pt.markerH * 1.08); place(); await save(); };
       $('#mlink').onclick = async () => {
@@ -1521,20 +1596,75 @@ async function viewPattern(pid, idx) {
     } else if (patMode === 'pen') {
       $$('[data-pen]').forEach(b => b.onclick = () => { penI = b.dataset.pen === 'er' ? 'er' : +b.dataset.pen; sub(); });
       $('#pundo').onclick = async () => {
-        const i = undo.pop();
-        if (i === undefined || !pt.pages[i].strokes.length) return toast('되돌릴 게 없어요');
-        pt.pages[i].strokes.pop(); drawInk(i); await save();
+        const u = undo.pop();
+        if (!u) return toast('되돌릴 게 없어요');
+        if (u.all) u.all.forEach((st, i) => { pt.pages[i].strokes = st; drawInk(i); });
+        else { pt.pages[u.i].strokes = u.prev; drawInk(u.i); }
+        await save();
       };
       $('#pclr').onclick = async () => {
         if (!pt.pages.some(pg => pg.strokes.length)) return toast('지울 펜 자국이 없어요');
         if (!confirm('이 도안에 펜으로 그린 걸 모두 지울까요?')) return;
-        pt.pages.forEach((pg, i) => { pg.strokes = []; drawInk(i); }); undo.length = 0; await save();
+        undo.push({ all: pt.pages.map(pg => pg.strokes) });
+        pt.pages.forEach((pg, i) => { pg.strokes = []; drawInk(i); }); await save();
       };
     } else {
       $('#ron').onclick = async () => { pt.ruler.on = !pt.ruler.on; place(); await save(); sub(); };
       $$('[data-rd]').forEach(b => b.onclick = async () => { pt.ruler.dir = b.dataset.rd; pt.ruler.on = true; place(); await save(); sub(); });
     }
   };
+  // ▲▼: 한 번 누르면 한 줄, 꾹 누르면 뗄 때까지 천천히 → 점점 빠르게
+  function holdMove(btn, dir) {
+    let t = null, raf = null, held = false, t0 = 0, last = 0;
+    const stop = async () => {
+      clearTimeout(t); cancelAnimationFrame(raf); t = raf = null; mk.classList.remove('moving');
+      if (held) { held = false; await save(); }
+    };
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+    btn.onpointerdown = e => {
+      e.preventDefault(); held = false;
+      t = setTimeout(() => {
+        held = true; mk.classList.add('moving'); t0 = last = performance.now();
+        const tick = now => {
+          const rowsPerSec = Math.min(12, 1.2 + (now - t0) / 1000 * 3);
+          pt.markerY = clampY(pt.markerY + dir * pitch() * rowsPerSec * (now - last) / 1000); last = now;
+          place(); followMarker(); raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      }, 320);
+    };
+    btn.onpointerup = async () => {
+      const wasHeld = held; await stop();
+      if (!wasHeld) { pt.markerY = clampY(pt.markerY + dir * pitch()); place(); showMarker(); await save(); }
+    };
+    btn.onpointercancel = btn.onpointerleave = stop;
+  }
+  // 줄 간격 맞추기: 한 줄에 맞추고 → 여러 줄 떨어진 줄로 옮기고 → 몇 줄인지 적으면 한 줄 간격을 계산
+  let cal = null;
+  const calBar = () => {
+    let b = $('#calb');
+    if (!cal) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.id = 'calb'; b.className = 'calb'; pv.before(b); }
+    b.innerHTML = cal.step === 1
+      ? `<p><b>① 줄 표시를 아무 줄에 딱 맞춰 주세요.</b><br>도안을 탭하거나 ▲▼(꾹 누르면 천천히 이동)로 맞춰요.</p><div><button class="btn ghost" id="calX">취소</button><button class="btn" id="calN">맞췄어요</button></div>`
+      : `<p><b>② 이제 여러 줄 떨어진 줄로 옮겨서 다시 딱 맞춰 주세요.</b><br>멀리 떨어질수록 정확해요. 10줄 이상을 추천해요.</p><div><button class="btn ghost" id="calX">취소</button><button class="btn" id="calN">다 옮겼어요</button></div>`;
+    $('#calX').onclick = () => { cal = null; calBar(); };
+    $('#calN').onclick = async () => {
+      if (cal.step === 1) { cal = { step: 2, y1: pt.markerY }; calBar(); return; }
+      const dy = Math.abs(pt.markerY - cal.y1);
+      if (dy < pt.markerH * 0.5) return toast('줄 표시를 다른 줄로 옮겨 주세요');
+      const guess = Math.max(1, Math.round(dy / pitch(cal.y1)));
+      const r = await formSheet('몇 줄 옮겼나요?', [{ k: 'n', label: '처음 맞춘 줄에서 지금 줄까지 몇 줄인지', type: 'number' }], { n: guess }, { ok: '계산하기' });
+      if (!r) return;
+      const n = Math.round(r.values.n);
+      if (!(n >= 1)) return toast('1 이상의 숫자를 적어 주세요');
+      const pv2 = dy / n;
+      pt.pages[pageAt(cal.y1)].pitch = pv2; pt.pages[pageAt(pt.markerY)].pitch = pv2; pt.pitch = pv2; pt.markerH = pv2;
+      cal = null; calBar(); place(); await save(); sub();
+      toast('이 도안의 한 줄 간격을 맞췄어요. 이제 ▲▼와 카운터 연동이 한 줄씩 정확히 움직여요');
+    };
+  };
+  function startCal() { patMode = 'view'; if (!pt.markerOn) { pt.markerOn = true; place(); } cal = { step: 1 }; sub(); calBar(); }
   $$('[data-md]').forEach(b => b.onclick = async () => {
     patMode = b.dataset.md;
     if (patMode === 'ruler' && !pt.ruler.on) { pt.ruler.on = true; place(); await save(); }
@@ -1571,17 +1701,39 @@ async function viewPattern(pid, idx) {
 
   // --- 펜 ---
   const undo = [];
+  const snap = i => ({ i, prev: pt.pages[i].strokes.map(x => ({ ...x, p: x.p.slice() })) });
   const svgOf = i => $(`.pg[data-pg="${i}"] .ink`);
   const drawInk = i => { svgOf(i).innerHTML = pt.pages[i].strokes.map(strokeSvg).join(''); };
   let live = null;
   const ptrs = new Set();
   function cancelLive() { if (live && live.el) live.el.remove(); live = null; }
+  // 선을 촘촘한 점으로 나눈 뒤, 지우개가 닿은 점만 빼고 남은 부분은 따로따로 선으로 남겨요
+  const densify = (p, step) => {
+    if (p.length <= 2) return p.slice();
+    const o = [p[0], p[1]];
+    for (let j = 2; j < p.length; j += 2) {
+      const ax = p[j - 2], ay = p[j - 1], bx = p[j], by = p[j + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step));
+      for (let k = 1; k <= n; k++) o.push(Math.round(ax + (bx - ax) * k / n), Math.round(ay + (by - ay) * k / n));
+    }
+    return o;
+  };
   const erase = (i, [x, y]) => {
-    const st = pt.pages[i].strokes;
-    // 선의 점 사이(선분)까지 거리로 판단해서, 빠르게 그은 선도 잘 지워져요
-    const seg = (ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; const t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0; return Math.hypot(ax + t * dx - x, ay + t * dy - y); };
-    const k = st.findIndex(s => { for (let j = 0; j < s.p.length - 2 || j === 0; j += 2) if (seg(s.p[j], s.p[j + 1], s.p[j + 2] ?? s.p[j], s.p[j + 3] ?? s.p[j + 1]) < s.w / 2 + 18) return true; return false; });
-    if (k >= 0) { st.splice(k, 1); drawInk(i); live.changed = true; }
+    const pg = pt.pages[i], out = []; let changed = false;
+    for (const st of pg.strokes) {
+      const R = live.er + st.w / 2;
+      let near = false;
+      for (let j = 0; j < st.p.length && !near; j += 2) if (Math.abs(st.p[j] - x) < R + 40 && Math.abs(st.p[j + 1] - y) < R + 40) near = true;
+      if (!near) { out.push(st); continue; }
+      const d = densify(st.p, 2);
+      let run = [], cut = false;
+      const flush = () => { if (run.length >= 4) out.push({ ...st, p: run }); run = []; };
+      for (let j = 0; j < d.length; j += 2) {
+        if (Math.hypot(d[j] - x, d[j + 1] - y) < R) { cut = true; flush(); } else run.push(d[j], d[j + 1]);
+      }
+      if (!cut) { out.push(st); continue; }
+      flush(); changed = true;
+    }
+    if (changed) { if (!live.saved) { undo.push(live.snap); live.saved = true; } pg.strokes = out; drawInk(i); live.changed = true; }
   };
   pin.addEventListener('pointerdown', e => {
     ptrs.add(e.pointerId);
@@ -1591,7 +1743,7 @@ async function viewPattern(pid, idx) {
     e.preventDefault();
     const i = +pgEl.dataset.pg, r = pgEl.getBoundingClientRect();
     const pos = ev => [Math.round((ev.clientX - r.left) / r.width * 1000), Math.round((ev.clientY - r.top) / r.width * 1000)];
-    if (penI === 'er') { live = { er: true, i, pos }; erase(i, pos(e)); return; }
+    if (penI === 'er') { live = { er: 12 * 1000 / r.width, i, pos, snap: snap(i) }; erase(i, pos(e)); return; }
     const P = PENS[penI], s = { c: P.c, w: P.w, o: P.o, p: pos(e) };
     const el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); el.innerHTML = strokeSvg(s);
     svgOf(i).appendChild(el);
@@ -1611,7 +1763,7 @@ async function viewPattern(pid, idx) {
     const l = live; live = null;
     if (l.er) { if (l.changed) await save(); return; }
     if (l.s.p.length === 2) l.s.p.push(l.s.p[0] + 1, l.s.p[1]);
-    pt.pages[l.i].strokes.push(l.s); undo.push(l.i); drawInk(l.i); await save();
+    undo.push(snap(l.i)); pt.pages[l.i].strokes.push(l.s); drawInk(l.i); await save();
   };
   pin.addEventListener('pointerup', penEnd);
   pin.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); cancelLive(); });
