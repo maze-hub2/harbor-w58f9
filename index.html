@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="뜨개노트">
+<meta name="theme-color" content="#efecf5">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="jua.woff2" as="font" type="font/woff2" crossorigin>
+<title>뜨개노트</title>
+<style>
+@font-face{font-family:'Jua';src:url('jua.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Gowun Batang';src:url('gowun-batang.woff2') format('woff2');font-display:swap}
+:root{--bg:#efecf5;--card:#fff;--ink:#463f5c;--muted:#9891ab;--line:#e4dfee;--accent:#7f69c2;--soft:#e7e0f7;--soft2:#f4f0fb;--chip:#f1eef7;--ok:#5f9a86;--red:#c4506a;--font:'Jua',-apple-system,"Apple SD Gothic Neo",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.5;font-family:var(--font);-webkit-text-size-adjust:100%;font-synthesis:none}
+b,strong,h1,h2,h3{font-weight:normal}
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+body.has-mini{padding-bottom:calc(156px + env(safe-area-inset-bottom))}
+body.has-comp{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+a{color:inherit}
+#top{position:sticky;top:0;z-index:5;background:rgba(239,236,245,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);min-height:56px}
+#top h1{font-size:22px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top h1 small{font-size:17px;color:var(--muted)}
+.back,.hic{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#fff;text-decoration:none;color:var(--ink);font-size:24px;flex:none;border:0}
+.hic.plain{background:none}
+.hbtn{border:0;background:var(--soft);color:var(--accent);border-radius:999px;padding:7px 14px;font-size:16px;flex:none;text-decoration:none}
+.tpill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:17px;font-variant-numeric:tabular-nums;flex:none}
+.tpill i{font-style:normal;color:var(--accent)}
+.tpill.run{background:var(--accent);color:#fff;border-color:var(--accent)}.tpill.run i{color:#fff}
+main{padding:14px 14px 0;max-width:680px;margin:0 auto}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(252,251,255,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:12px;padding:7px 0 6px}
+#tabs a b{display:block;font-size:22px;line-height:1.25}
+#tabs a.on{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:12px}
+.muted{color:var(--muted)}.small{font-size:14px}.center{text-align:center}
+.lbl{font-size:15px;color:var(--muted)}
+.sech{display:flex;align-items:center;justify-content:space-between;margin:20px 6px 10px}
+.sech h2{margin:0;font-size:20px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.sec-h b{font-size:18px}
+.link{border:0;background:none;color:var(--accent);font-size:16px;padding:4px 0;text-decoration:none}
+.link.sm{font-size:15px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:16px;background:var(--accent);color:#fff;padding:13px 18px;text-decoration:none;font-size:17px}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn.block{display:flex;width:100%}
+.danger{display:block;width:100%;border:1.5px solid #ecc7d1;background:none;color:var(--red);border-radius:16px;padding:12px;margin:8px 0 24px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px;scrollbar-width:none}
+.chip{flex:none;text-decoration:none;padding:7px 15px;border-radius:999px;background:var(--chip);font-size:15px;border:0}
+.chip.on{background:var(--accent);color:#fff}
+.banner{display:block;text-decoration:none;background:#fff4dc;border:1px solid #f0dca9;color:#8a6a24;border-radius:16px;padding:10px 14px;font-size:15px;margin-bottom:12px}
+.pc{display:flex;gap:12px;align-items:center;text-decoration:none}
+.th{width:64px;height:64px;border-radius:16px;background:var(--soft) center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;font-size:28px}
+.pc .t{font-size:19px;display:flex;align-items:center;gap:6px}
+.pc .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{flex:none;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--muted)}
+.badge.진행중{background:var(--soft);color:var(--accent)}.badge.완성{background:#e1f0ea;color:var(--ok)}
+.fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;border:0;border-radius:999px;background:var(--accent);color:#fff;padding:14px 20px;box-shadow:0 6px 18px rgba(127,105,194,.35);font-size:17px}
+.empty{text-align:center;padding:30px 10px;color:var(--muted)}
+.empty b{display:block;font-size:40px}
+/* 달력 */
+.calh{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.calh .mo{font-size:34px;line-height:1}.calh .yr{color:var(--muted);font-size:18px}
+.rbtn{width:42px;height:42px;border-radius:50%;border:0;background:var(--chip);font-size:20px;align-self:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stats div{background:var(--chip);border-radius:16px;padding:9px 12px}
+.stats span{display:block;font-size:13px;color:var(--muted)}.stats b{font-size:19px;white-space:nowrap}
+.wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wk span{text-align:center;font-size:14px;color:var(--muted);padding:4px 0}.wk .sun{color:var(--accent)}
+.dc{position:relative;display:block;aspect-ratio:.82;border-radius:12px;background:var(--chip);text-decoration:none;padding:4px 6px;font-size:14px;color:var(--muted)}
+.dc.on{color:var(--ink)}
+.dc.today{box-shadow:inset 0 0 0 2px var(--accent);color:var(--ink)}
+.dc.fut{opacity:.55}
+.dc .ld{position:absolute;top:7px;right:6px;width:7px;height:7px;border-radius:50%;background:#6f6790}
+.dc .mk{position:absolute;left:3px;right:3px;bottom:15px;font-size:11px;font-style:normal;text-align:center;border-radius:6px;line-height:16px;white-space:nowrap;overflow:hidden}
+.dc .sr{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid var(--accent);background:#fff;margin-left:3px;vertical-align:1px}
+.dc .mk.ed{background:var(--accent);color:#fff}
+.legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:4px;vertical-align:0;margin-right:4px}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.kinds button{border:2px solid transparent;background:#fff;border-radius:16px;padding:4px 2px 6px;font-size:13px;color:var(--muted)}
+.kinds button.on{border-color:var(--accent);color:var(--accent)}
+.kinds canvas{width:100%;aspect-ratio:1;display:block}
+.noteimg{width:100%;border-radius:18px;display:block;box-shadow:0 6px 24px rgba(70,63,92,.12);margin-bottom:14px}
+.dlist .dl{display:flex;gap:14px;text-decoration:none;padding:9px 0;border-bottom:1px solid var(--line);font-size:16px}
+.dlist .dl:last-child{border:0}
+.dlist .dl b{color:var(--muted);flex:none;width:44px}
+.donebox{text-align:center;background:var(--soft2);border-radius:18px;padding:16px;margin:8px 0 24px}
+.btn.done{margin:8px 0 12px;padding:16px;font-size:19px}
+.stp input{width:70px;text-align:center;border:0;background:none;padding:10px 0;font-size:18px}
+.dc .bar{position:absolute;left:6px;right:6px;bottom:7px;height:5px;border-radius:9px;background:#e3dcf2;overflow:hidden}
+.dc .bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+/* 카운터 */
+.crow{display:flex;align-items:center;gap:10px}
+.cbtn{width:62px;height:62px;border-radius:20px;border:0;background:var(--accent);color:#fff;font-size:30px;flex:none}
+.cbtn.minus{background:var(--chip);color:var(--ink)}
+.cnum{flex:1;border:0;background:var(--soft2);border-radius:20px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px}
+.cnum span{font-size:50px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.cnum small{font-size:13px;color:var(--muted);margin-top:4px;text-align:center}
+.clist{display:flex;flex-direction:column;gap:8px}
+.ci{display:flex;align-items:center;gap:12px;background:var(--chip);border-radius:18px;padding:12px 12px 12px 14px}
+.ci.on{background:var(--soft)}
+.ci .rad{width:26px;height:26px;border-radius:50%;border:2.5px solid #ddd5ec;background:#fff;flex:none;padding:0}
+.ci.on .rad{border-color:var(--accent);box-shadow:inset 0 0 0 5px #fff;background:var(--accent)}
+.ci .nm{flex:1;text-decoration:none;min-width:0}
+.ci .nm b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci.on .nm b{color:var(--accent)}
+.ci .nm small{color:var(--muted);font-size:13px}
+.ci .cnt{font-size:20px;flex:none}
+.ci .more{border:0;background:none;color:var(--muted);font-size:20px;padding:0 4px;flex:none}
+.dash{display:block;width:100%;border:2px dashed #dcd3ec;background:none;border-radius:18px;padding:12px;color:var(--muted);margin-top:8px;font-size:17px}
+.dash.pink{border-color:#c9bbe9;color:var(--accent);background:#fff}
+.cchips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.cchip{flex:none;display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;text-decoration:none;font-size:16px}
+.cchip span{color:var(--muted)}
+.cchip.on{background:var(--accent);border-color:var(--accent);color:#fff}.cchip.on span{color:#e9e2fb}
+.bigc{display:flex;flex-direction:column;align-items:center;width:100%;border:0;background:var(--soft2);border-radius:28px;padding:26px 16px 18px;margin-bottom:12px;transition:background .2s}
+.bigc.now{background:#e2d8f7}
+.bigc .n{font-size:min(30vw,150px);line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.bigc .u{font-size:20px;color:var(--muted);margin:6px 0 10px}
+.bigc .i1,.bigc .i2{font-size:17px;color:var(--ink);opacity:.8}
+.bigc .i1:empty,.bigc .i2:empty{display:none}
+.bigc .now-t{color:var(--accent);opacity:1}
+.bigc .hint{font-size:14px;color:var(--muted);margin-top:10px}
+.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.c3 button{border:0;background:#eeeaf6;border-radius:18px;padding:14px 6px;color:#6f6790;font-size:17px;line-height:1.3}
+.rowb{display:flex;align-items:center;gap:12px}
+.rowb>div{flex:1}
+.sw{position:relative;width:58px;height:34px;flex:none;display:inline-block}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;z-index:1}
+.sw i{position:absolute;inset:0;background:#e2dcee;border-radius:99px;transition:.2s;pointer-events:none}
+.sw i::after{content:'';position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.sw input:checked+i{background:var(--accent)}.sw input:checked+i::after{transform:translateX(24px)}
+.step{display:flex;gap:10px;margin-top:14px}
+.step .no{width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.step .bd{flex:1}
+.step .bd>b{display:block;margin-bottom:8px}
+.pre{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pre button{border:0;background:var(--chip);border-radius:14px;padding:11px 0;font-size:16px;color:#6f6790}
+.pre button.on{background:var(--soft);color:var(--accent)}
+.stp{display:inline-flex;align-items:center;background:var(--chip);border-radius:16px;flex:none}
+.stp button{border:0;background:none;width:44px;height:46px;font-size:22px;color:#6f6790}
+.stp span{min-width:76px;text-align:center;font-size:17px}
+.sum{background:var(--soft2);color:var(--accent);border-radius:16px;padding:12px 14px;margin-top:14px;font-size:16px}
+.mrow{display:flex;align-items:center;gap:12px;background:#eeeaf6;border-radius:16px;padding:12px 16px;margin-bottom:8px}
+.mrow b{color:#6f6790;flex:none}.mrow span{flex:1}
+.mrow.past{opacity:.5}.mrow.now{background:var(--soft)}
+.mrow button{border:0;background:none;color:var(--muted);font-size:15px}
+.madd{display:flex;gap:8px;align-items:center}
+.madd input{flex:1}
+.trow{display:flex;align-items:center;gap:12px}
+.tnum{flex:1;font-size:34px;font-variant-numeric:tabular-nums}
+.btn.stop{background:var(--ink)}
+.pats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pat{text-decoration:none;font-size:13px;color:var(--muted)}
+.pat img,.pat .pdf{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.pat span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.phs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+dl.info{margin:0;display:grid;grid-template-columns:64px minmax(0,1fr);row-gap:7px;font-size:16px}
+dl.info dt{color:var(--muted)}dl.info dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.nlist a{display:flex;justify-content:space-between;text-decoration:none;padding:10px 0;border-bottom:1px solid var(--line)}
+.nlist a:last-child{border:0}
+/* 날짜 */
+.dtot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.dtot .big{font-size:42px;font-variant-numeric:tabular-nums;line-height:1.1}
+.dp{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:17px}
+.dp a{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp .tm{color:#6f6790;flex:none}
+.dp .link{margin-left:auto;flex:none}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.dsub{color:var(--muted);font-size:15px;padding-left:18px}
+.ev{display:flex;align-items:center;gap:8px;margin-top:8px}
+.ev .dot{background:var(--ink)}
+.dphs{display:flex;gap:6px;margin-top:10px;overflow-x:auto}
+.dphs img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}
+.log p{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
+.lh{display:flex;align-items:center;gap:8px}
+.lh .link{margin-left:auto}
+.tag{font-size:13px;background:var(--chip);border-radius:999px;padding:3px 10px;color:#6f6790}
+.titem{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;margin-bottom:12px}
+.ttm{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font-size:13px;color:var(--muted);border-right:2px solid #ddd5ec;padding-right:8px;font-variant-numeric:tabular-nums}
+.tb{display:block;text-align:left;border:0;border-radius:16px;color:#fff;padding:12px 14px;min-height:66px;width:100%}
+.tb b{display:block;font-size:18px}.tb small{opacity:.9;font-size:13px}
+.comp{position:fixed;left:0;right:0;bottom:calc(57px + env(safe-area-inset-bottom));z-index:5;background:rgba(239,236,245,.97);border-top:1px solid var(--line);padding:8px 12px 10px}
+.comp .chips{margin-bottom:6px}
+.comp .chip{font-size:13px;padding:5px 12px}
+.cbar{display:flex;gap:8px;align-items:center}
+.cplus{width:44px;height:44px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;position:relative}
+.cplus em{position:absolute;top:-4px;right:-4px;background:var(--accent);color:#fff;font-style:normal;font-size:12px;border-radius:99px;padding:0 6px}
+.cbar input{border-radius:999px;background:#fff}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:20px;flex:none}
+/* 도안 */
+.ptools{display:flex;align-items:center;gap:6px;overflow-x:auto;margin-bottom:8px;padding-bottom:2px}
+.ptools button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 10px;font-size:15px}
+.ptools .sep{width:1px;height:22px;background:var(--line);flex:none}
+.ptools #zl{flex:none;font-size:14px;color:var(--muted);min-width:40px;text-align:center}
+.pview{overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - 280px);border-radius:14px;background:#fff;border:1px solid var(--line)}
+.pin{position:relative;overflow:hidden}.pin img{display:block;width:100%}
+.marker{position:absolute;left:0;right:0;background:rgba(255,214,0,.25);border-top:2px solid #e0a800;border-bottom:2px solid #e0a800;pointer-events:none;transition:top .15s}
+.marker.dim{box-shadow:0 0 0 9999px rgba(60,40,30,.25)}
+.mini{position:fixed;left:0;right:0;bottom:calc(57px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-top:1px solid var(--line)}
+.mini button{height:46px;min-width:46px;border-radius:14px;border:0;background:var(--chip);font-size:22px;flex:none}
+.mini button.p{background:var(--accent);color:#fff}
+.mini .cn{font-size:14px;padding:0 10px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini b{font-size:26px;min-width:40px;text-align:center;font-variant-numeric:tabular-nums;color:var(--accent)}
+.mini .tm{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px}
+.pdfv{width:100%;height:60vh;border:1px solid var(--line);border-radius:14px;background:#fff}
+/* 재고 */
+.seg{display:flex;background:var(--chip);border-radius:14px;padding:3px;margin-bottom:12px}
+.seg a{flex:1;text-align:center;padding:8px;border-radius:12px;text-decoration:none;color:var(--muted)}
+.seg a.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.item{display:flex;align-items:center;gap:12px}
+.item .th{width:52px;height:52px;font-size:24px;background-color:var(--chip)}
+.item .mid{flex:1}
+.item .t{font-size:18px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:34px;height:34px;border-radius:10px;border:0;background:var(--chip);font-size:18px}
+.qty b{min-width:26px;text-align:center}
+.grp{font-size:14px;color:var(--muted);margin:14px 4px 6px}
+/* 폼 */
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px}
+.fld{display:block;margin-bottom:12px}
+.fld>span{display:block;font-size:14px;color:var(--muted);margin-bottom:5px}
+.fld small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;background:#faf9fd;color:var(--ink);-webkit-appearance:none;appearance:none}
+input[type=file]{padding:8px;font-size:14px}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--soft);border-color:var(--accent)}
+.tgl{display:flex;align-items:center;gap:12px;margin:6px 0 14px;padding-bottom:14px;border-bottom:1.5px solid var(--line)}
+.tgl>span{flex:1;font-size:17px}
+.res{background:var(--soft2);border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.8}
+.res:empty{display:none}
+h2{font-size:19px;margin:0 0 6px}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 14px}
+.pick img,.pick label{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:3px solid transparent}
+.pick img.on{border-color:var(--accent)}
+.pick label{display:flex;align-items:center;justify-content:center;background:var(--chip);font-size:26px;color:var(--muted)}
+.chk{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:6px}
+.chk input[type=checkbox]{width:24px;height:24px;flex:none;-webkit-appearance:auto;appearance:auto;accent-color:var(--accent)}
+.chk span{flex:1}
+.chk input.q{width:86px;flex:none;padding:7px 9px;font-size:15px}
+/* 노트 */
+.note .prose{font-family:'Gowun Batang',serif;text-align:center;font-size:18px;line-height:1.95;margin:14px 0 4px}
+.note .range{font-family:'Gowun Batang',serif;color:var(--muted);text-align:center;margin:0}
+.note .vv{text-align:center;color:#f2b3be;letter-spacing:6px;margin:10px 0 0}
+.note .cover{width:100%;border-radius:18px;display:block;margin-bottom:14px;max-height:520px;object-fit:cover}
+.note h1{font-size:28px;margin:0 0 4px}
+.note .big{font-size:44px;font-variant-numeric:tabular-nums;line-height:1.1}
+.note h3{color:var(--accent);font-size:17px;margin:18px 0 6px}
+.note p,.note li{margin:0 0 4px;font-size:16px;word-break:break-word}
+.note ul{margin:0;padding-left:18px}
+/* 시트 */
+#sheet{position:fixed;inset:0;z-index:20;display:none}
+#sheet.on{display:block}
+#sheet .bg{position:absolute;inset:0;background:rgba(40,30,60,.38)}
+#sheet .panel{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto}
+#sheet h3{margin:0 0 12px;font-size:21px}
+.sbtns{display:flex;gap:8px;align-items:center;margin-top:6px}
+.danger-t{border:0;background:none;color:var(--red)}
+.choice{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:8px;font-size:17px}
+.choice.red{color:var(--red)}
+.lightbox img{width:100%;border-radius:14px;margin-bottom:10px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:16px}
+.kv:last-of-type{border:0}
+mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
+.hit{font-size:14px;color:var(--muted);margin-top:2px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);background:rgba(70,63,92,.94);color:#fff;padding:11px 18px;border-radius:16px;font-size:16px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw;text-align:center}
+#toast.on{opacity:1}
+#toast.alert{background:var(--accent)}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="app"></main>
+<nav id="tabs">
+  <a href="#/" data-tab="home"><b>🧶</b>홈</a>
+  <a href="#/stash/yarn" data-tab="stash"><b>🧺</b>재고</a>
+  <a href="#/calc" data-tab="calc"><b>🧮</b>계산기</a>
+  <a href="#/settings" data-tab="settings"><b>💾</b>백업</a>
+</nav>
+<div id="sheet"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+const VERSION = '0.4.4';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const app = $('#app'), hdr = $('#top');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pad = n => String(n).padStart(2, '0');
+const DAY = 864e5;
+const dateKey = ts => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const today = () => dateKey(Date.now());
+const keyStart = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return dateKey(new Date(y, m - 1, d + n).getTime()); };
+const hhmm = ts => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const fmtTime = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 3600)}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}`; };
+const fmtHM = ms => { const m = Math.floor(ms / 60000), h = Math.floor(m / 60); return h ? `${h}시간 ${m % 60}분` : `${m}분`; };
+const fmtDur = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return [h ? h + '시간' : '', m ? m + '분' : '', (!h && x) || (!h && !m) ? x + '초' : ''].filter(Boolean).join(' '); };
+const dotDate = k => k ? k.replace(/-/g, '.') : '';
+const WD = '일월화수목금토';
+const STATUS = ['진행중', '보류', '완성'];
+const PAL = ['#8b74c9', '#e295b2', '#7fa6d6', '#8fbfa2', '#c49ad8', '#e5b06c', '#6fbcc0', '#a99be0'];
+
+/* ================= 저장소: 폰 안(IndexedDB) ================= */
+const DATA_STORES = ['projects', 'yarns', 'needles', 'sessions', 'logs', 'notes'];
+const DB = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('knit-notes', 2);
+      r.onupgradeneeded = () => {
+        for (const s of [...DATA_STORES, 'files', 'meta'])
+          if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' });
+      };
+      r.onsuccess = () => { this.db = r.result; res(); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  tx(store, mode, fn) {
+    return new Promise((res, rej) => {
+      const t = this.db.transaction(store, mode);
+      const req = fn(t.objectStore(store));
+      t.oncomplete = () => res(req && req.result);
+      t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    });
+  },
+  all(s) { return this.tx(s, 'readonly', st => st.getAll()); },
+  get(s, id) { return this.tx(s, 'readonly', st => st.get(id)); },
+  put(s, o) { return this.tx(s, 'readwrite', st => st.put(o)); },
+  del(s, id) { return this.tx(s, 'readwrite', st => st.delete(id)); },
+  clear(s) { return this.tx(s, 'readwrite', st => st.clear()); },
+};
+const saveP = p => { p.updatedAt = Date.now(); return DB.put('projects', p); };
+const getSettings = async () => Object.assign({ goalMin: 60 }, await DB.get('meta', 'settings'));
+
+const urlCache = {};
+async function fileURL(id) {
+  if (!id) return '';
+  if (urlCache[id]) return urlCache[id];
+  const f = await DB.get('files', id);
+  if (!f) return '';
+  return (urlCache[id] = URL.createObjectURL(new Blob([f.data], { type: f.type })));
+}
+async function saveFile(file) {
+  const id = uid();
+  await DB.put('files', { id, type: file.type || 'application/octet-stream', name: file.name || '', data: await file.arrayBuffer(), createdAt: Date.now() });
+  return id;
+}
+async function delFile(id) { if (id) { await DB.del('files', id); delete urlCache[id]; } }
+async function resizeImage(file, max) {
+  if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
+  try {
+    const src = URL.createObjectURL(file);
+    const img = await loadImg(src);
+    const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    if (s === 1 && file.size < 1.5e6) { URL.revokeObjectURL(src); return file; }
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(src);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+    return blob ? new File([blob], (file.name || 'photo').replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+  } catch (e) { return file; }
+}
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+
+/* ================= 데이터 모델 ================= */
+const newCounter = (name, from) => ({ id: uid(), name, rows: 0,
+  rep: from ? { ...from.rep } : { on: false, every: 8, task: '', times: 0, start: 1 },
+  marks: from ? from.marks.map(m => ({ ...m, id: uid() })) : [] });
+function newProject(name, n) {
+  const c = newCounter('단수');
+  return { id: uid(), name, status: '진행중', startDate: today(), endDate: '', yarn: '', needle: '', gauge: '', memo: '',
+    yarnUses: [], needleIds: [], counters: [c], activeCounter: c.id, rowLog: {}, timerStart: null,
+    patterns: [], photos: [], color: PAL[n % PAL.length], createdAt: Date.now(), updatedAt: Date.now() };
+}
+const activeC = p => p.counters.find(c => c.id === p.activeCounter) || p.counters[0];
+
+// 이전 버전(v0.1) 데이터를 새 구조로 옮김
+async function migrate() {
+  const ps = await DB.all('projects'), ss = await DB.all('sessions');
+  for (const [i, p] of ps.entries()) {
+    let ch = false;
+    if (!p.counters) { const c = newCounter('단수'); c.rows = p.rows || 0; p.counters = [c]; p.activeCounter = c.id; ch = true; }
+    if ((p.photos || []).some(x => typeof x === 'string')) { p.photos = p.photos.map(x => typeof x === 'string' ? { id: x, at: p.updatedAt || Date.now() } : x); ch = true; }
+    if (!p.yarnUses) { p.yarnUses = []; p.needleIds = []; ch = true; }
+    if (!p.rowLog) { p.rowLog = {}; ch = true; }
+    if (!p.patterns) { p.patterns = []; ch = true; }
+    if (!p.color) { p.color = PAL[i % PAL.length]; ch = true; }
+    if (p.timeTotal > 0 && !ss.some(s => s.projectId === p.id)) {
+      const end = p.updatedAt || Date.now();
+      await DB.put('sessions', { id: uid(), projectId: p.id, start: end - p.timeTotal, end });
+      p.timeTotal = 0; ch = true;
+    }
+    if (ch) await DB.put('projects', p);
+  }
+}
+
+/* ---------- 시간 기록 (세션) ---------- */
+// 타이머는 시작 시각만 저장해 두기 때문에 앱을 닫거나 다른 앱을 써도 시간이 계속 흘러가요.
+async function startTimer(p) {
+  for (const q of await DB.all('projects'))
+    if (q.id !== p.id && q.timerStart) { await stopTimer(q); toast(`"${q.name}" 타이머는 멈췄어요`); }
+  p.timerStart = Date.now(); await saveP(p);
+}
+async function stopTimer(p) {
+  if (!p.timerStart) return;
+  const s = { id: uid(), projectId: p.id, start: p.timerStart, end: Date.now() };
+  p.timerStart = null;
+  if (s.end - s.start >= 1000) await DB.put('sessions', s);
+  await saveP(p);
+}
+const toggleTimer = p => p.timerStart ? stopTimer(p) : startTimer(p);
+const projTotal = (p, ss) => ss.filter(s => s.projectId === p.id).reduce((a, s) => a + s.end - s.start, 0) + (p.timerStart ? Date.now() - p.timerStart : 0);
+// 하루 단위로 잘라서 합산 (자정을 넘긴 기록도 날짜별로 나눔)
+function eachDayPart(a, b, fn) { while (a < b) { const k = dateKey(a), e = Math.min(b, keyStart(addDays(k, 1))); fn(k, a, e); a = e; } }
+function dayTotals(ss, ps) {
+  const m = {};
+  for (const s of ss) eachDayPart(s.start, s.end, (k, a, b) => m[k] = (m[k] || 0) + b - a);
+  for (const p of ps) if (p.timerStart) eachDayPart(p.timerStart, Date.now(), (k, a, b) => m[k] = (m[k] || 0) + b - a);
+  return m;
+}
+function daySegs(ss, ps, key) {
+  const s0 = keyStart(key), s1 = keyStart(addDays(key, 1)), out = [];
+  for (const s of ss) { const a = Math.max(s.start, s0), b = Math.min(s.end, s1); if (b > a) out.push({ s, a, b, pid: s.projectId }); }
+  for (const p of ps) if (p.timerStart) { const a = Math.max(p.timerStart, s0), b = Math.min(Date.now(), s1); if (b > a) out.push({ running: true, a, b, pid: p.id }); }
+  return out.sort((x, y) => x.a - y.a);
+}
+
+/* ---------- 단수 카운터 ---------- */
+function repInfo(c) {
+  const r = c.rep;
+  if (!r || !r.on || !r.every) return null;
+  // 반복 단: start + k*every - 1  (예: 15단부터 8단마다 → 22, 30, 38…)
+  const k = Math.max(1, Math.ceil((c.rows - r.start + 1) / r.every));
+  if (r.times && k > r.times) return { done: true };
+  const row = r.start + k * r.every - 1;
+  return { row, k, left: row - c.rows, total: r.times };
+}
+const repRows = (r, n) => Array.from({ length: n }, (_, i) => r.start + (i + 1) * r.every - 1).filter((x, i) => !r.times || i < r.times);
+const nextMark = c => c.marks.filter(m => m.row >= c.rows).sort((a, b) => a.row - b.row)[0];
+function counterSub(c) {
+  const r = c.rep;
+  return r && r.on ? `${r.every}단마다${r.times ? ` · ${r.times}번 반복` : ''}${r.task ? ` · ${r.task}` : ''}` : '';
+}
+async function setRows(p, c, v) {
+  const before = c.rows; c.rows = Math.max(0, Math.round(v));
+  if (c.rows === before) return;
+  const k = today(); p.rowLog = p.rowLog || {};
+  const d = p.rowLog[k] = p.rowLog[k] || {};
+  if (!d[c.id]) d[c.id] = [before, c.rows]; else d[c.id][1] = c.rows;
+  await saveP(p);
+  if (c.rows > before) {
+    const msgs = [];
+    const ri = repInfo(c);
+    if (ri && !ri.done && ri.left === 0) msgs.push(`${c.rows}단 · ${c.rep.task || '반복 단'}${ri.total ? ` (${ri.k}/${ri.total})` : ''}`);
+    for (const m of c.marks) if (m.row === c.rows) msgs.push(`${m.row}단 · ${m.text}`);
+    if (msgs.length) { toast('🔔 ' + msgs.join(' / '), true); try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} }
+  }
+}
+
+/* ================= 공통 UI ================= */
+function setHeader(title, back, actions = '', sub = '') {
+  hdr.innerHTML = `${back ? `<a class="back" href="${back}" aria-label="뒤로">‹</a>` : ''}<h1>${esc(title)}${sub ? ` <small>· ${esc(sub)}</small>` : ''}</h1>${actions}`;
+}
+let toastT;
+function toast(m, alert) {
+  const t = $('#toast'); t.textContent = m; t.classList.toggle('alert', !!alert); t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), alert ? 3500 : 2200);
+}
+function openSheet(html, onBg) {
+  const sh = $('#sheet');
+  sh.innerHTML = `<div class="bg"></div><div class="panel">${html}</div>`;
+  sh.classList.add('on');
+  $('.bg', sh).onclick = () => { closeSheet(); onBg && onBg(); };
+}
+function closeSheet() { const sh = $('#sheet'); sh.classList.remove('on'); sh.innerHTML = ''; }
+function formSheet(title, fields, values = {}, opts = {}) {
+  return new Promise(resolve => {
+    const body = fields.map(f => {
+      const v = values[f.k] ?? '';
+      if (f.type === 'toggle') return `<label class="tgl"><span>${esc(f.label)}${f.hint ? `<small class="muted" style="display:block;font-size:14px">${esc(f.hint)}</small>` : ''}</span><span class="sw"><input type="checkbox" name="${f.k}" ${v ? 'checked' : ''}><i></i></span></label>`;
+      let inp;
+      if (f.type === 'select') inp = `<select name="${f.k}">${f.options.map(o => { const ov = typeof o === 'object' ? o.v : o, ot = typeof o === 'object' ? o.t : o; return `<option value="${esc(ov)}" ${ov === v ? 'selected' : ''}>${esc(ot)}</option>`; }).join('')}</select>`;
+      else if (f.type === 'textarea') inp = `<textarea name="${f.k}" rows="4" placeholder="${esc(f.placeholder || '')}">${esc(v)}</textarea>`;
+      else if (f.type === 'file') inp = `<input type="file" name="${f.k}" accept="${f.accept || ''}">`;
+      else inp = `<input name="${f.k}" type="${f.type === 'number' ? 'text' : (f.type || 'text')}" ${f.type === 'number' ? 'inputmode="decimal"' : ''} value="${esc(v)}" placeholder="${esc(f.placeholder || '')}">`;
+      return `<label class="fld"><span>${esc(f.label)}</span>${inp}${f.hint ? `<small>${esc(f.hint)}</small>` : ''}</label>`;
+    }).join('');
+    openSheet(`<h3>${esc(title)}</h3>${opts.desc ? `<p class="muted small" style="margin-top:-4px">${esc(opts.desc)}</p>` : ''}<form id="sf">${body}<div class="sbtns">${opts.del ? '<button type="button" class="danger-t" id="sdel">삭제</button>' : ''}<span style="flex:1"></span><button type="button" class="btn ghost" id="scancel">취소</button><button class="btn" type="submit">${opts.ok || '저장'}</button></div></form>`, () => resolve(null));
+    const form = $('#sf');
+    const done = v => { closeSheet(); resolve(v); };
+    form.onsubmit = e => {
+      e.preventDefault();
+      const out = {};
+      for (const f of fields) {
+        const el = form.elements[f.k];
+        if (f.type === 'file') out[f.k] = el.files[0];
+        else if (f.type === 'toggle') out[f.k] = el.checked;
+        else if (f.type === 'number') { const n = parseFloat(el.value); out[f.k] = isFinite(n) ? n : ''; }
+        else out[f.k] = el.value;
+      }
+      done({ values: out });
+    };
+    $('#scancel').onclick = () => done(null);
+    if (opts.del) $('#sdel').onclick = () => { if (confirm(opts.delMsg || '삭제할까요?')) done('delete'); };
+  });
+}
+function choose(title, options, o = {}) {
+  return new Promise(res => {
+    openSheet(`${title ? `<h3>${esc(title)}</h3>` : ''}${o.html || ''}${options.map((t, i) => `<button class="choice ${(o.red || []).includes(i) ? 'red' : ''}" data-i="${i}">${esc(t)}</button>`).join('')}<button class="choice center" data-i="-1">닫기</button>`, () => res(-1));
+    $$('#sheet .choice').forEach(b => b.onclick = () => { closeSheet(); res(+b.dataset.i); });
+  });
+}
+async function showPhoto(id, delLabel) {
+  const i = await choose('', delLabel ? [delLabel] : [], { html: `<div class="lightbox"><img src="${await fileURL(id)}" alt=""></div>`, red: [0] });
+  return i === 0;
+}
+
+/* ---------- 화면 꺼짐 방지 ---------- */
+let wake = null, wantAwake = false;
+async function keepAwake(on) {
+  try {
+    if (on && !wake && navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+    else if (!on && wake) { await wake.release(); wake = null; }
+  } catch (e) { wake = null; }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { if (wantAwake) keepAwake(true); if (tick) tick(); }
+});
+
+/* ================= 라우팅 ================= */
+let ticker = null, tick = null;
+function startTick(fn) { tick = fn; ticker = setInterval(fn, 1000); }
+function stopTick() { if (ticker) clearInterval(ticker); ticker = null; tick = null; }
+async function render() {
+  stopTick(); closeSheet();
+  document.body.classList.remove('has-mini', 'has-comp');
+  const parts = (location.hash.slice(1) || '/').split('/').filter(Boolean).map(decodeURIComponent);
+  const [r, a, b] = parts;
+  wantAwake = ['project', 'pattern', 'counter'].includes(r);
+  keepAwake(wantAwake);
+  const tab = ['stash', 'calc', 'settings'].includes(r) ? r : 'home';
+  $$('#tabs a').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
+  try {
+    if (r === 'project') await viewProject(a);
+    else if (r === 'counter') await viewCounter(a, b);
+    else if (r === 'pattern') await viewPattern(a, +b);
+    else if (r === 'day') await viewDay(a);
+    else if (r === 'note') await viewNote(a);
+    else if (r === 'search') await viewSearch();
+    else if (r === 'stash') await viewStash(a || 'yarn');
+    else if (r === 'calc') viewCalc();
+    else if (r === 'settings') await viewSettings();
+    else await viewHome();
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = `<div class="card">문제가 생겼어요: ${esc(e.message)}</div>`;
+  }
+}
+async function rerender() { const y = window.scrollY; await render(); window.scrollTo(0, y); }
+window.addEventListener('hashchange', () => render().then(() => window.scrollTo(0, 0)));
+
+/* ================= 홈: 달력 + 프로젝트 ================= */
+let calY = new Date().getFullYear(), calM = new Date().getMonth(), homeFilter = '진행중';
+async function viewHome() {
+  setHeader('뜨개노트', '', `<a class="hic" href="#/search" aria-label="검색"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>`);
+  const [ps, ss, logs, meta, st] = await Promise.all([DB.all('projects'), DB.all('sessions'), DB.all('logs'), DB.get('meta', 'backup'), getSettings()]);
+  const totals = dayTotals(ss, ps);
+  // 달력
+  const first = new Date(calY, calM, 1), nDays = new Date(calY, calM + 1, 0).getDate();
+  const mk = `${calY}-${pad(calM + 1)}`;
+  const logDays = new Set(logs.map(l => l.date));
+  let mDays = 0, mTime = 0;
+  for (const [k, v] of Object.entries(totals)) if (k.startsWith(mk) && v > 0) { mDays++; mTime += v; }
+  const mPhotos = logs.filter(l => l.date.startsWith(mk)).reduce((a, l) => a + (l.photos || []).length, 0) +
+    ps.reduce((a, p) => a + (p.photos || []).filter(ph => dateKey(ph.at).startsWith(mk)).length, 0);
+  const tk = today(), goal = st.goalMin * 60000;
+  let cells = '<span></span>'.repeat(first.getDay());
+  for (let d = 1; d <= nDays; d++) {
+    const k = `${mk}-${pad(d)}`, ms = totals[k] || 0;
+    const stN = ps.filter(p => p.startDate === k), edN = ps.filter(p => p.endDate === k);
+    const mks = edN.length ? `<i class="mk ed" title="${esc(edN.map(p => p.name).join(', '))}">완성</i>` : '';
+    const sr = stN.length ? `<i class="sr" title="${esc(stN.map(p => p.name).join(', '))} 시작"></i>` : '';
+    cells += `<a class="dc ${k === tk ? 'today' : ''} ${k > tk ? 'fut' : ''} ${ms || logDays.has(k) || mks || sr ? 'on' : ''}" href="#/day/${k}"><span>${d}${sr}</span>${logDays.has(k) ? '<i class="ld"></i>' : ''}${mks}${ms ? `<span class="bar"><i style="width:${Math.max(6, Math.min(100, ms / goal * 100))}%"></i></span>` : ''}</a>`;
+  }
+  // 프로젝트 목록
+  const list = ps.sort((x, y) => (y.timerStart ? 1 : 0) - (x.timerStart ? 1 : 0) || y.updatedAt - x.updatedAt);
+  const shown = homeFilter === '전체' ? list : list.filter(p => p.status === homeFilter);
+  const chips = ['진행중', '보류', '완성', '전체'].map(f => `<button class="chip ${f === homeFilter ? 'on' : ''}" data-f="${f}">${f} ${f === '전체' ? list.length : list.filter(p => p.status === f).length}</button>`).join('');
+  const cards = await Promise.all(shown.map(async p => {
+    const ph = p.photos[p.photos.length - 1];
+    const u = await fileURL(ph ? ph.id : (p.patterns.find(x => x.type.startsWith('image/')) || {}).fileId);
+    const c = activeC(p);
+    return `<div class="card"><a class="pc" href="#/project/${p.id}">
+      <div class="th" style="${u ? `background-image:url('${u}')` : `background-color:${p.color}22`}">${u ? '' : '🧶'}</div>
+      <div style="flex:1"><div class="t"><span>${esc(p.name)}</span><em class="badge ${p.status}" style="font-style:normal">${p.status}</em></div>
+      <div class="muted small">${c ? `${esc(c.name)} ${c.rows}단 · ` : ''}${fmtHM(projTotal(p, ss))}${p.timerStart ? ' · <span style="color:var(--accent)">⏱ 뜨는 중</span>' : ''}</div>
+      <div class="muted small">${dotDate(p.startDate)}${p.endDate ? ' ~ ' + dotDate(p.endDate) : ''}</div></div></a></div>`;
+  }));
+  let banner = '';
+  if (ps.length && (!meta || Date.now() - meta.at > 14 * DAY))
+    banner = `<a class="banner" href="#/settings">💾 ${meta ? '마지막 백업 후 2주가 지났어요' : '아직 백업한 적이 없어요'} · 백업하러 가기 ›</a>`;
+  const calHtml = `
+  <section class="card">
+    <div class="calh"><b class="mo">${calM + 1}월</b><span class="yr">${calY}</span><span style="flex:1"></span><button class="rbtn" id="pm" aria-label="이전 달">‹</button><button class="rbtn" id="nm" aria-label="다음 달">›</button></div>
+    <div class="stats"><div><span>뜬 날</span><b>${mDays}일</b></div><div><span>뜬 시간</span><b>${fmtHM(mTime)}</b></div><div><span>사진</span><b>${mPhotos}장</b></div></div>
+    <div class="wk">${[...WD].map((d, i) => `<span class="${i === 0 ? 'sun' : ''}">${d}</span>`).join('')}</div>
+    <div class="grid">${cells}</div>
+    <div class="legend"><span><i style="border:2px solid var(--accent);background:#fff;width:10px;height:10px;border-radius:50%;box-sizing:border-box"></i>시작</span><span><i style="background:var(--accent)"></i>완성</span><span><i style="background:#6f6790;width:8px;height:8px;border-radius:50%"></i>기록</span><span><i style="background:var(--accent);height:5px"></i>뜬 시간</span></div>
+  </section>`;
+  app.innerHTML = banner + `
+  <div class="sech" style="margin-top:4px"><h2>프로젝트</h2><button class="hbtn" id="add">＋ 새 프로젝트</button></div>
+  <div class="chips">${chips}</div>
+  ${cards.join('') || `<div class="empty"><b>🧶</b>${homeFilter === '진행중' ? '진행 중인 프로젝트가 없어요.<br>"새 프로젝트"로 시작해 보세요.' : '프로젝트가 없어요.'}</div>`}
+  <div class="sech"><h2>달력</h2></div>
+  ${calHtml}`;
+  $('#pm').onclick = () => { calM--; if (calM < 0) { calM = 11; calY--; } rerender(); };
+  $('#nm').onclick = () => { calM++; if (calM > 11) { calM = 0; calY++; } rerender(); };
+  $$('[data-f]').forEach(b => b.onclick = () => { homeFilter = b.dataset.f; rerender(); });
+  $('#add').onclick = async () => {
+    const r = await formSheet('새 프로젝트', [{ k: 'name', label: '프로젝트 이름', placeholder: '예: 매기 가디건' }], {}, { ok: '만들기' });
+    if (r && r.values.name.trim()) { const p = newProject(r.values.name.trim(), ps.length); await saveP(p); location.hash = '#/project/' + p.id; }
+  };
+}
+
+/* ================= 날짜별 기록 + 타임라인 ================= */
+async function viewDay(key) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(key || '')) key = today();
+  const [y, m, d] = key.split('-').map(Number);
+  setHeader(`${m}월 ${d}일 ${WD[new Date(y, m - 1, d).getDay()]}요일`, '#/',
+    `<a class="hic plain" href="#/day/${addDays(key, -1)}" aria-label="전날">‹</a><a class="hic plain" href="#/day/${addDays(key, 1)}" aria-label="다음날">›</a>`);
+  document.body.classList.add('has-comp');
+  const [ps, ss, allLogs] = await Promise.all([DB.all('projects'), DB.all('sessions'), DB.all('logs')]);
+  const pm = Object.fromEntries(ps.map(p => [p.id, p]));
+  const logs = allLogs.filter(l => l.date === key).sort((a, b) => a.createdAt - b.createdAt);
+  const segs = daySegs(ss, ps, key);
+  const total = segs.reduce((s, g) => s + g.b - g.a, 0);
+  const per = {};
+  for (const g of segs) per[g.pid] = (per[g.pid] || 0) + g.b - g.a;
+  const pids = [...new Set([...Object.keys(per), ...ps.filter(p => p.rowLog && p.rowLog[key]).map(p => p.id)])].filter(id => pm[id]);
+  const projLines = pids.map(id => {
+    const p = pm[id], rl = (p.rowLog || {})[key] || {};
+    const deltas = Object.entries(rl).map(([cid, [f, t]]) => {
+      const c = p.counters.find(x => x.id === cid);
+      if (!c || f === t) return '';
+      return `<div class="dsub">${p.counters.length > 1 ? esc(c.name) + ' ' : ''}${f}단 → ${t}단 · ${t > f ? '+' : ''}${t - f}</div>`;
+    }).join('');
+    return `<div class="dp"><i class="dot" style="background:${p.color}"></i><a href="#/project/${id}">${esc(p.name)}</a><span class="tm">${per[id] ? fmtDur(per[id]) : ''}</span><button class="link sm" data-fix="${id}">수정</button></div>${deltas}`;
+  }).join('');
+  const events = ps.flatMap(p => [p.startDate === key ? `${esc(p.name)} 시작` : '', p.endDate === key ? `${esc(p.name)} 완성 🎉` : '']).filter(Boolean)
+    .map(t => `<div class="ev"><i class="dot"></i>${t}</div>`).join('');
+  const dayPhotos = ps.flatMap(p => (p.photos || []).filter(ph => dateKey(ph.at) === key));
+  const dph = await Promise.all(dayPhotos.map(async ph => `<img data-ph="${ph.id}" src="${await fileURL(ph.id)}" alt="">`));
+  const logHtml = await Promise.all(logs.map(async l => {
+    const imgs = await Promise.all((l.photos || []).map(async id => `<img data-ph="${id}" src="${await fileURL(id)}" alt="">`));
+    const p = pm[l.projectId];
+    return `<div class="card log"><div class="lh"><span class="muted small">${hhmm(l.createdAt)}</span>${p ? `<span class="tag">${esc(p.name)}</span>` : ''}<button class="link sm" data-log="${l.id}">⋯</button></div>
+      ${l.text ? `<p>${esc(l.text)}</p>` : ''}${imgs.length ? `<div class="dphs">${imgs.join('')}</div>` : ''}</div>`;
+  }));
+  const tl = segs.map((g, i) => {
+    const p = pm[g.pid] || { name: '삭제된 프로젝트', color: '#c9b8aa' };
+    return `<div class="titem"><div class="ttm"><span>${hhmm(g.a)}</span><span>${g.running ? '지금' : hhmm(g.b)}</span></div>
+      <button class="tb" data-seg="${i}" style="background:${p.color}"><b>${fmtDur(g.b - g.a)}</b><small>${esc(p.name)}${g.running ? ' · 뜨는 중' : ''}</small></button></div>`;
+  }).join('');
+  const active = ps.filter(p => p.status !== '완성');
+  let tagPid = '', pending = [];
+  app.innerHTML = `
+  <section class="card">
+    <div class="dtot"><span class="big" id="dt">${fmtTime(total)}</span><span class="muted">${total ? '뜨개질 했어요' : '뜨개 시간 기록이 없어요'}</span></div>
+    ${projLines}${events}
+    ${dph.length ? `<div class="dphs">${dph.join('')}</div>` : ''}
+  </section>
+  ${logHtml.length ? `<div class="sech"><h2>기록</h2></div>${logHtml.join('')}` : ''}
+  <div class="sech"><h2>타임라인</h2><span class="muted small">${segs.length ? fmtDur(total) : ''}</span></div>
+  ${tl || '<p class="muted small center" style="margin:0 0 8px">타이머로 뜨개 시간을 재면 여기에 쌓여요.</p>'}
+  <button class="dash pink" id="addS">＋ 직접 적기</button>
+  <div class="comp">
+    ${active.length ? `<div class="chips">${active.map(p => `<button class="chip" data-tag="${p.id}">${esc(p.name)}</button>`).join('')}</div>` : ''}
+    <div class="cbar"><label class="cplus" aria-label="사진 추가">＋<em id="pc" hidden></em><input type="file" accept="image/*" multiple hidden id="lp"></label>
+    <input id="lt" placeholder="기록 남기기" enterkeyhint="send"><button class="send" id="ls" aria-label="기록 저장">↑</button></div>
+  </div>`;
+  if (segs.some(g => g.running)) startTick(() => {
+    const t = daySegs(ss, ps, key).reduce((s, g) => s + g.b - g.a, 0); const el = $('#dt'); if (el) el.textContent = fmtTime(t);
+  });
+  $$('[data-tag]').forEach(b => b.onclick = () => {
+    tagPid = tagPid === b.dataset.tag ? '' : b.dataset.tag;
+    $$('[data-tag]').forEach(x => x.classList.toggle('on', x.dataset.tag === tagPid));
+  });
+  $('#lp').onchange = async e => {
+    for (const f of e.target.files) pending.push(await resizeImage(f, 1600));
+    const pc = $('#pc'); pc.hidden = !pending.length; pc.textContent = pending.length;
+  };
+  const send = async () => {
+    const text = $('#lt').value.trim();
+    if (!text && !pending.length) return toast('기록할 내용을 적어 주세요');
+    const photos = [];
+    for (const f of pending) photos.push(await saveFile(f));
+    await DB.put('logs', { id: uid(), date: key, text, photos, projectId: tagPid, createdAt: Date.now() });
+    rerender();
+  };
+  $('#ls').onclick = send;
+  $('#lt').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } };
+  $$('[data-ph]').forEach(im => im.onclick = () => showPhoto(im.dataset.ph));
+  $$('[data-log]').forEach(b => b.onclick = async () => {
+    const l = logs.find(x => x.id === b.dataset.log);
+    const i = await choose('기록', ['내용 수정', '기록 삭제'], { red: [1] });
+    if (i === 0) {
+      const r = await formSheet('기록 수정', [{ k: 'text', label: '내용', type: 'textarea' }, { k: 'projectId', label: '프로젝트', type: 'select', options: [{ v: '', t: '선택 안 함' }, ...ps.map(p => ({ v: p.id, t: p.name }))] }], l);
+      if (r) { Object.assign(l, r.values); await DB.put('logs', l); rerender(); }
+    } else if (i === 1 && confirm('이 기록을 삭제할까요?')) {
+      for (const id of l.photos || []) await delFile(id);
+      await DB.del('logs', l.id); rerender();
+    }
+  });
+  $$('[data-seg]').forEach(b => b.onclick = () => editSession(segs[+b.dataset.seg], key, ps));
+  $('#addS').onclick = () => editSession(null, key, ps);
+  $$('[data-fix]').forEach(b => b.onclick = async () => {
+    const mine = segs.filter(g => g.pid === b.dataset.fix);
+    const i = await choose(`${pm[b.dataset.fix].name} · 이 날의 시간`, [...mine.map(g => `${hhmm(g.a)} ~ ${g.running ? '지금' : hhmm(g.b)} · ${fmtDur(g.b - g.a)}`), '＋ 시간 직접 추가']);
+    if (i < 0) return;
+    if (i === mine.length) editSession(null, key, ps, b.dataset.fix); else editSession(mine[i], key, ps);
+  });
+}
+async function editSession(seg, key, ps, pid) {
+  if (seg && seg.running) return toast('뜨는 중인 시간은 타이머를 멈춘 뒤 고칠 수 있어요');
+  const s0 = keyStart(key), s1 = keyStart(addDays(key, 1));
+  if (seg && (seg.s.start < s0 || seg.s.end > s1)) return toast('자정을 넘긴 기록은 아직 고칠 수 없어요');
+  if (!ps.length) return toast('먼저 프로젝트를 만들어 주세요');
+  const now = Date.now();
+  const v = seg ? { pid: seg.pid, a: hhmm(seg.a), b: hhmm(seg.b) }
+    : { pid: pid || (ps.find(p => p.status === '진행중') || ps[0]).id, a: '20:00', b: '21:00' };
+  if (!seg && key === today()) { v.b = hhmm(now); v.a = hhmm(Math.max(s0, now - 3600e3)); }
+  const r = await formSheet(seg ? '시간 기록 수정' : '시간 직접 적기', [
+    { k: 'pid', label: '프로젝트', type: 'select', options: ps.map(p => ({ v: p.id, t: p.name })) },
+    { k: 'a', label: '시작', type: 'time' }, { k: 'b', label: '끝', type: 'time' }], v, { del: !!seg, delMsg: '이 시간 기록을 삭제할까요?' });
+  if (!r) return;
+  if (r === 'delete') { await DB.del('sessions', seg.s.id); return rerender(); }
+  const toMs = t => { const [h, m] = (t || '0:0').split(':').map(Number); return s0 + (h * 60 + m) * 60000; };
+  const a = toMs(r.values.a), b = toMs(r.values.b);
+  if (!(b > a)) return toast('끝 시간이 시작 시간보다 뒤여야 해요');
+  await DB.put('sessions', { id: seg ? seg.s.id : uid(), projectId: r.values.pid, start: a, end: b });
+  rerender();
+}
+
+/* ================= 프로젝트 ================= */
+async function viewProject(id) {
+  const p = await DB.get('projects', id);
+  if (!p) { location.replace('#/'); return; }
+  const [ss, yarns, needles, notes, allLogs] = await Promise.all([DB.all('sessions'), DB.all('yarns'), DB.all('needles'), DB.all('notes'), DB.all('logs')]);
+  setHeader(p.name, '#/', `<button class="tpill ${p.timerStart ? 'run' : ''}" id="tp"><i>${p.timerStart ? '❚❚' : '▶'}</i><span id="tpt">${fmtTime(projTotal(p, ss))}</span></button><button class="hic" id="pmenu" aria-label="메뉴">⋯</button>`);
+  const c = activeC(p);
+  const todayMs = (dayTotals(ss.filter(s => s.projectId === p.id), [p])[today()] || 0);
+  const daysCnt = Object.keys(dayTotals(ss.filter(s => s.projectId === p.id), [p])).length;
+  const pats = await Promise.all(p.patterns.map(async (pt, i) =>
+    `<a class="pat" href="#/pattern/${p.id}/${i}">${pt.type.startsWith('image/') ? `<img src="${await fileURL(pt.fileId)}" alt="">` : '<div class="pdf">PDF</div>'}<span>${esc(pt.name)}</span></a>`));
+  const photos = await Promise.all(p.photos.map(async ph => `<img data-id="${ph.id}" src="${await fileURL(ph.id)}" alt="">`));
+  const yUses = p.yarnUses.map(u => ({ u, y: yarns.find(y => y.id === u.yarnId) })).filter(x => x.y);
+  const nUses = p.needleIds.map(nid => needles.find(n => n.id === nid)).filter(Boolean);
+  const yarnTxt = [...yUses.map(({ u, y }) => yarnLabel(y) + (u.balls ? ` · ${u.balls}볼 사용` : '')), p.yarn].filter(Boolean).join('\n');
+  const needleTxt = [...nUses.map(needleLabel), p.needle].filter(Boolean).join('\n');
+  const info = [['상태', p.status], ['기간', `${dotDate(p.startDate)} ~ ${p.endDate ? dotDate(p.endDate) : '진행 중'}`], ['실', yarnTxt], ['바늘', needleTxt], ['도안', p.patternName || p.patterns.map(x => x.name).join(', ')], ['게이지', p.gauge], ['메모', p.memo]]
+    .filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  const myNotes = notes.filter(n => n.projectId === p.id).sort((a, b) => b.createdAt - a.createdAt);
+  const dTot = dayTotals(ss.filter(s => s.projectId === p.id), [p]);
+  const myLogs = allLogs.filter(l => l.projectId === p.id);
+  const dayKeys = [...new Set([...Object.keys(dTot), ...Object.keys(p.rowLog || {}), ...myLogs.map(l => l.date)])].sort().reverse();
+  const dailyHtml = dayKeys.map((k, i) => {
+    const rows = Object.values((p.rowLog || {})[k] || {}).reduce((a, [f, t]) => a + (t - f), 0);
+    const memo = myLogs.filter(l => l.date === k && l.text).map(l => l.text);
+    const ms = dTot[k] || 0;
+    const [, m, d] = k.split('-').map(Number);
+    return `<a class="dl ${i >= 10 ? 'more' : ''}" href="#/day/${k}" ${i >= 10 ? 'hidden' : ''}><b>${m}.${d}</b><span>${esc([ms ? (ms < 60000 ? fmtDur(ms) : fmtHM(ms)) : '', rows ? `${rows > 0 ? '+' : ''}${rows}단` : '', ...memo].filter(Boolean).join(' · ') || '-')}</span></a>`;
+  }).join('');
+  app.innerHTML = `
+  ${c ? `<section class="card">
+    <div class="sec-h"><span class="lbl">지금 세는 중 · <span style="color:var(--ink)">${esc(c.name)}</span></span><a class="link" href="#/counter/${p.id}/${c.id}">크게 보기 ›</a></div>
+    <div class="crow">
+      <button class="cbtn minus" id="qm" aria-label="한 단 빼기">−</button>
+      <button class="cnum" id="qn"><span id="qv">${c.rows}</span><small id="qi"></small></button>
+      <button class="cbtn" id="qp" aria-label="한 단 더하기">＋</button>
+    </div></section>` : ''}
+  <section class="card">
+    <div class="sec-h"><b>단수 카운터</b><span class="muted small">${p.counters.length}개</span></div>
+    <div class="clist">${p.counters.map(x => `<div class="ci ${x.id === c?.id ? 'on' : ''}">
+      <button class="rad" data-act="${x.id}" aria-label="${esc(x.name)} 선택"></button>
+      <a class="nm" href="#/counter/${p.id}/${x.id}"><b>${esc(x.name)}</b>${counterSub(x) ? `<small>${esc(counterSub(x))}</small>` : ''}</a>
+      <span class="cnt">${x.rows}단</span><button class="more" data-cm="${x.id}" aria-label="카운터 메뉴">•••</button></div>`).join('')}</div>
+    <button class="dash" id="addC">＋ 카운터 추가</button>
+  </section>
+  <section class="card">
+    <div class="sec-h"><b>뜨개 시간</b><span class="muted small">${daysCnt}일 뜸 · 오늘 ${fmtHM(todayMs)}</span></div>
+    <div class="trow"><div class="tnum" id="tnum">${fmtTime(projTotal(p, ss))}</div><button class="btn ${p.timerStart ? 'stop' : ''}" id="tbtn">${p.timerStart ? '❚❚ 멈춤' : '▶ 시작'}</button></div>
+    <p class="muted small" style="margin:6px 0 0">앱을 닫거나 다른 앱을 써도 시간은 계속 흘러가요. 기록은 달력에서 날짜를 누르면 보여요.</p>
+  </section>
+  <section class="card">
+    <div class="sec-h"><b>프로젝트 정보</b><button class="link" id="edit">편집</button></div>
+    ${info ? `<dl class="info">${info}</dl>` : ''}
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" style="flex:1" id="lnY">🧶 실 연결</button><button class="btn ghost" style="flex:1" id="lnN">🪡 바늘 연결</button></div>
+  </section>
+  <section class="card">
+    <div class="sec-h"><b>사진</b><label class="link">＋ 추가<input type="file" accept="image/*" multiple hidden id="addPh"></label></div>
+    ${photos.length ? `<div class="phs">${photos.join('')}</div>` : '<p class="muted small" style="margin:0">진행 사진이나 완성 사진을 남겨 보세요.</p>'}
+  </section>
+  <section class="card">
+    <div class="sec-h"><b>노트</b></div>
+    <button class="btn block" id="mkNote">📒 지금까지 내용으로 노트 만들기</button>
+    ${myNotes.length ? `<div class="nlist" style="margin-top:8px">${myNotes.map(n => `<a href="#/note/${n.id}"><span>${dotDate(dateKey(n.createdAt))} 노트</span><span class="muted small">${fmtHM(n.snap.totalMs)} · ${n.snap.status} ›</span></a>`).join('')}</div>` : ''}
+  </section>
+  <section class="card">
+    <div class="sec-h"><b>하루하루</b><span class="muted small">${dayKeys.length}일</span></div>
+    ${dailyHtml ? `<div class="dlist">${dailyHtml}</div>${dayKeys.length > 10 ? `<button class="dash" id="dmore">전체 ${dayKeys.length}일 보기 ▾</button>` : ''}` : '<p class="muted small" style="margin:0">타이머를 켜거나 단수를 세면 날짜별로 쌓여요.</p>'}
+  </section>
+  ${p.status === '완성' ? `<div class="donebox">🎉 <b>${dotDate(p.endDate)}</b>에 완성했어요<br><button class="link sm" id="undone">다시 진행 중으로 바꾸기</button></div>`
+    : '<button class="btn block done" id="done">🧶 완성!</button>'}`;
+
+  // 빠른 카운터
+  if (c) {
+    const paintQ = () => {
+      $('#qv').textContent = c.rows;
+      const ri = repInfo(c), mk = nextMark(c);
+      $('#qi').textContent = [ri && !ri.done ? (ri.left === 0 ? `이번 단 · ${c.rep.task || '반복'}` : `${c.rep.task || '반복'}까지 ${ri.left}단`) : '',
+        mk ? (mk.row === c.rows ? `이번 단 · ${mk.text}` : `${mk.text}까지 ${mk.row - c.rows}단`) : ''].filter(Boolean).join(' · ') || '탭하면 +1';
+    };
+    paintQ();
+    $('#qp').onclick = $('#qn').onclick = async () => { await setRows(p, c, c.rows + 1); paintQ(); };
+    $('#qm').onclick = async () => { await setRows(p, c, c.rows - 1); paintQ(); };
+  }
+  $$('[data-act]').forEach(b => b.onclick = async () => { p.activeCounter = b.dataset.act; await saveP(p); rerender(); });
+  $$('[data-cm]').forEach(b => b.onclick = async () => {
+    const x = p.counters.find(k => k.id === b.dataset.cm);
+    const i = await choose(x.name, ['이름 바꾸기', '단수 직접 입력', '0단으로', '카운터 삭제'], { red: [2, 3] });
+    if (i === 0) { const r = await formSheet('이름 바꾸기', [{ k: 'name', label: '카운터 이름' }], x); if (r && r.values.name.trim()) { x.name = r.values.name.trim(); await saveP(p); } }
+    else if (i === 1) { const r = await formSheet('단수 직접 입력', [{ k: 'rows', label: '지금 단수', type: 'number' }], x); if (r && r.values.rows !== '') await setRows(p, x, r.values.rows); }
+    else if (i === 2 && confirm(`"${x.name}"을 0단으로 돌릴까요?`)) await setRows(p, x, 0);
+    else if (i === 3 && confirm(`"${x.name}" 카운터를 삭제할까요?`)) {
+      p.counters = p.counters.filter(k => k !== x);
+      if (p.activeCounter === x.id) p.activeCounter = p.counters[0]?.id;
+      await saveP(p);
+    } else return;
+    rerender();
+  });
+  $('#addC').onclick = () => addCounter(p);
+  // 타이머
+  const paintT = () => {
+    const t = fmtTime(projTotal(p, ss));
+    $('#tnum').textContent = t; $('#tpt').textContent = t;
+    $('#tbtn').textContent = p.timerStart ? '❚❚ 멈춤' : '▶ 시작'; $('#tbtn').classList.toggle('stop', !!p.timerStart);
+    $('#tp').classList.toggle('run', !!p.timerStart); $('#tp i').textContent = p.timerStart ? '❚❚' : '▶';
+  };
+  $('#tbtn').onclick = $('#tp').onclick = async () => { const was = !!p.timerStart; await toggleTimer(p); if (was) return rerender(); paintT(); };
+  startTick(() => { if (p.timerStart) paintT(); });
+  // 메뉴
+  $('#pmenu').onclick = async () => {
+    const i = await choose(p.name, ['프로젝트 편집', '노트 만들기', '프로젝트 삭제'], { red: [2] });
+    if (i === 0) editProject(p); else if (i === 1) createNote(p); else if (i === 2) deleteProject(p);
+  };
+  $('#edit').onclick = () => editProject(p);
+  if ($('#dmore')) $('#dmore').onclick = () => {
+    const open = $('#dmore').dataset.open === '1';
+    $$('.dl.more').forEach(x => x.hidden = open);
+    $('#dmore').dataset.open = open ? '' : '1';
+    $('#dmore').textContent = open ? `전체 ${dayKeys.length}일 보기 ▾` : '접기 ▴';
+    if (open) $('#dmore').closest('section').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+  if ($('#done')) $('#done').onclick = async () => {
+    if (!confirm(`"${p.name}"을 완성으로 표시할까요?\n오늘(${md(today())})이 완성한 날로 기록돼요.`)) return;
+    p.status = '완성'; p.endDate = today();
+    if (p.timerStart) await stopTimer(p);
+    await saveP(p); toast('🎉 완성을 축하해요!', true); rerender();
+  };
+  if ($('#undone')) $('#undone').onclick = async () => {
+    if (!confirm('다시 진행 중으로 바꿀까요? 완성한 날 기록은 지워져요.')) return;
+    p.status = '진행중'; p.endDate = ''; await saveP(p); rerender();
+  };
+  $('#mkNote').onclick = () => createNote(p);
+  $('#lnY').onclick = async () => {
+    if (!yarns.length) return toast('재고 탭에서 실을 먼저 등록해 주세요');
+    const r = await pickSheet('사용한 실', yarns.map(y => ({ id: y.id, t: yarnLabel(y) })), Object.fromEntries(p.yarnUses.map(u => [u.yarnId, u.balls ?? ''])), '볼');
+    if (r) { p.yarnUses = Object.entries(r).map(([yarnId, balls]) => ({ yarnId, balls })); await saveP(p); rerender(); }
+  };
+  $('#lnN').onclick = async () => {
+    if (!needles.length) return toast('재고 탭에서 바늘을 먼저 등록해 주세요');
+    const r = await pickSheet('사용한 바늘', needles.map(n => ({ id: n.id, t: needleLabel(n) })), Object.fromEntries(p.needleIds.map(i => [i, ''])));
+    if (r) { p.needleIds = Object.keys(r); await saveP(p); rerender(); }
+  };
+  $('#addPh').onchange = async e => {
+    const files = [...e.target.files]; if (!files.length) return;
+    toast('저장하는 중…');
+    for (const f of files) p.photos.push({ id: await saveFile(await resizeImage(f, 1600)), at: Date.now() });
+    await saveP(p); rerender();
+  };
+  $$('.phs img').forEach(im => im.onclick = async () => {
+    if (await showPhoto(im.dataset.id, '사진 삭제') && confirm('이 사진을 삭제할까요?')) {
+      p.photos = p.photos.filter(x => x.id !== im.dataset.id); await delFile(im.dataset.id); await saveP(p); rerender();
+    }
+  });
+}
+const yarnLabel = y => [y.name || '이름 없는 실', y.color, y.weight, y.fiber].filter(Boolean).join(' · ');
+const needleLabel = n => [n.kind, n.size, n.length].filter(Boolean).join(' ');
+function pickSheet(title, items, sel, unit) {
+  return new Promise(res => {
+    openSheet(`<h3>${esc(title)}</h3>${items.map(it => `<label class="chk"><input type="checkbox" data-id="${it.id}" ${it.id in sel ? 'checked' : ''}><span>${esc(it.t)}</span>${unit ? `<input class="q" data-q="${it.id}" inputmode="decimal" placeholder="사용 ${unit}" value="${esc(sel[it.id] ?? '')}">` : ''}</label>`).join('')}
+      <div class="sbtns"><span style="flex:1"></span><button class="btn ghost" id="pc0">취소</button><button class="btn" id="pc1">저장</button></div>`, () => res(null));
+    $$('#sheet input.q').forEach(q => q.oninput = () => { if (q.value) $(`#sheet input[data-id="${q.dataset.q}"]`).checked = true; });
+    $('#pc0').onclick = () => { closeSheet(); res(null); };
+    $('#pc1').onclick = () => {
+      const out = {};
+      $$('#sheet input[type=checkbox]').forEach(c => { if (c.checked) { const q = $(`#sheet input[data-q="${c.dataset.id}"]`); const n = q ? parseFloat(q.value) : NaN; out[c.dataset.id] = isFinite(n) ? n : ''; } });
+      closeSheet(); res(out);
+    };
+  });
+}
+async function editProject(p) {
+  const r = await formSheet('프로젝트 편집', [
+    { k: 'name', label: '이름' }, { k: 'status', label: '상태', type: 'select', options: STATUS },
+    { k: 'startDate', label: '시작일', type: 'date' }, { k: 'endDate', label: '완성일', type: 'date' },
+    { k: 'yarn', label: '실 (재고에 없는 실)', placeholder: '예: 친구가 준 모헤어 1볼' },
+    { k: 'needle', label: '바늘 (재고에 없는 바늘)', placeholder: '예: 4.5mm 줄바늘 80cm' },
+    { k: 'patternName', label: '도안', placeholder: '예: 매기 가디건 (쁘띠니트)' },
+    { k: 'gauge', label: '게이지', placeholder: '예: 10cm에 22코 30단' },
+    { k: 'memo', label: '메모', type: 'textarea' }], p, { desc: '재고에 등록한 실·바늘은 "실 연결", "바늘 연결" 버튼으로 고를 수 있어요.' });
+  if (!r) return;
+  if (!r.values.name.trim()) r.values.name = p.name;
+  Object.assign(p, r.values);
+  if (p.status === '완성') { if (!p.endDate) p.endDate = today(); if (p.timerStart) await stopTimer(p); }
+  await saveP(p); rerender();
+}
+async function deleteProject(p) {
+  if (!confirm(`"${p.name}" 프로젝트를 삭제할까요?\n시간 기록, 도안, 사진, 노트도 함께 지워지고 되돌릴 수 없어요.`)) return;
+  for (const pt of p.patterns) await delFile(pt.fileId);
+  for (const ph of p.photos) await delFile(ph.id);
+  for (const s of await DB.all('sessions')) if (s.projectId === p.id) await DB.del('sessions', s.id);
+  for (const n of await DB.all('notes')) if (n.projectId === p.id) await DB.del('notes', n.id);
+  await DB.del('projects', p.id);
+  location.hash = '#/';
+}
+async function addCounter(p, go) {
+  const from = activeC(p);
+  const fields = [{ k: 'name', label: '새 단수 카운터의 이름을 입력해 주세요', placeholder: '예: 왼쪽' }];
+  if (from) fields.push({ k: 'copy', label: `'${from.name}'의 반복 · 할 일 가져오기`, type: 'toggle', hint: '단수는 0단부터 시작해요.' });
+  const r = await formSheet('새 카운터', fields, { copy: from && (from.rep.on || from.marks.length > 0) }, { ok: '만들기' });
+  if (!r || !r.values.name.trim()) return;
+  const c = newCounter(r.values.name.trim(), r.values.copy ? from : null);
+  p.counters.push(c); p.activeCounter = c.id; await saveP(p);
+  if (go) location.hash = `#/counter/${p.id}/${c.id}`; else rerender();
+}
+
+/* ================= 단수 카운터 화면 ================= */
+async function viewCounter(pid, cid) {
+  const p = await DB.get('projects', pid);
+  if (!p) { location.replace('#/'); return; }
+  const c = p.counters.find(x => x.id === cid) || activeC(p);
+  if (!c) { location.replace('#/project/' + pid); return; }
+  if (p.activeCounter !== c.id) { p.activeCounter = c.id; await saveP(p); }
+  setHeader('단수 카운터', '#/project/' + pid, '', p.name);
+  let addRow = c.rows + 1;
+  app.innerHTML = `
+  <div class="cchips">${p.counters.map(x => `<a class="cchip ${x.id === c.id ? 'on' : ''}" href="#/counter/${pid}/${x.id}">${esc(x.name)} <span>${x.rows}</span></a>`).join('')}<button class="cchip" id="addC" aria-label="카운터 추가">＋</button></div>
+  <button class="bigc" id="tap"><span class="n" id="cn"></span><span class="u">단</span><span class="i1" id="i1"></span><span class="i2" id="i2"></span><span class="hint">눌러서 한 단</span></button>
+  <div class="c3"><button id="undo">한 단<br>되돌리기</button><button id="zero">처음으로</button><button id="setv">직접 입력</button></div>
+  <section class="card" id="rep"></section>
+  <div class="sech"><h2 style="font-size:17px;color:var(--muted)">몇 단에서 무엇을 할까요</h2></div>
+  <div id="marks"></div>
+  <div class="madd"><div class="stp"><button id="arm">−</button><span id="arv"></span><button id="arp">＋</button></div><input id="mt" placeholder="색 변경 · 코 줄이기"><button class="link" id="madd" style="flex:none">적기</button></div>`;
+  const paint = () => {
+    $('#cn').textContent = c.rows;
+    $$('.cchip.on span').forEach(s => s.textContent = c.rows);
+    const ri = repInfo(c), mk = nextMark(c);
+    let now = false;
+    let t1 = '';
+    if (ri) {
+      if (ri.done) t1 = `반복 ${c.rep.times}번 끝!`;
+      else if (ri.left === 0) { t1 = `이번 단 · ${c.rep.task || '반복 단'}${ri.total ? ` (${ri.k}/${ri.total})` : ''}`; now = true; }
+      else t1 = `${c.rep.every}단마다 · ${ri.left}단 남음${ri.total ? ` (${ri.k}/${ri.total}번째)` : ''}`;
+    }
+    let t2 = '';
+    if (mk) { if (mk.row === c.rows) { t2 = `이번 단 · ${mk.text}`; now = true; } else t2 = `다음 · ${mk.row}단 ${mk.text} · ${mk.row - c.rows}단 남음`; }
+    $('#i1').textContent = t1; $('#i2').textContent = t2;
+    $('#i1').classList.toggle('now-t', !!ri && ri.left === 0); $('#i2').classList.toggle('now-t', !!mk && mk.row === c.rows);
+    $('#tap').classList.toggle('now', now);
+    $('#arv').textContent = addRow + '단';
+    paintMarks();
+  };
+  const paintMarks = () => {
+    const ms = [...c.marks].sort((a, b) => a.row - b.row);
+    $('#marks').innerHTML = ms.map(m => `<div class="mrow ${m.row < c.rows ? 'past' : m.row === c.rows ? 'now' : ''}"><b>${m.row}단</b><span>${esc(m.text)}</span><button data-dm="${m.id}">지우기</button></div>`).join('');
+    $$('[data-dm]').forEach(b => b.onclick = async () => { c.marks = c.marks.filter(m => m.id !== b.dataset.dm); await saveP(p); paint(); });
+  };
+  const paintRep = () => {
+    const r = c.rep, el = $('#rep');
+    if (!r.on) {
+      el.innerHTML = `<div class="rowb"><div><b style="font-size:19px">반복</b><div class="muted small">"10단마다 줄이기, 10번"처럼 도안의 반복을 대신 세 줘요</div></div><span class="sw"><input type="checkbox" id="ron"><i></i></span></div>`;
+    } else {
+      const ex = repRows(r, 4);
+      el.innerHTML = `<div class="rowb"><div><b style="font-size:19px">반복</b></div><span class="sw"><input type="checkbox" id="ron" checked><i></i></span></div>
+        <div class="step"><span class="no">1</span><div class="bd"><b>몇 단마다</b><div class="stp"><input id="rev" type="text" inputmode="numeric" value="${r.every}" aria-label="몇 단마다"><span style="min-width:0;padding-right:16px">단마다</span></div></div></div>
+        <div class="step"><span class="no">2</span><div class="bd"><b>그 단에서 할 일</b><input id="rtask" value="${esc(r.task)}" placeholder="코 줄이기"></div></div>
+        <div class="step"><span class="no">3</span><div class="bd"><b>몇 번 반복</b><div class="stp"><button id="rtm">−</button><span>${r.times ? r.times + '번' : '끝없이'}</span><button id="rtp">＋</button></div><div class="muted small" style="margin-top:4px">0번이면 끝없이 알려요</div></div></div>
+        <div class="step"><span class="no">4</span><div class="bd"><b>어느 단부터</b><div class="stp"><button id="rsm">−</button><span>${r.start}단부터</span><button id="rsp">＋</button></div><div class="muted small" style="margin-top:4px">반복을 켤 때 다음 단으로 정해져요</div></div></div>
+        <div class="sum">${r.start}단부터 ${r.every}단마다${r.times ? ` · ${r.times}번` : ''}${r.task ? ` · ${esc(r.task)}` : ''}<br><span class="small">알림 단: ${ex.join(', ')}${!r.times || r.times > 4 ? '…' : ''}</span></div>`;
+      $('#rev').onchange = async e => {
+        const n = parseInt(e.target.value, 10);
+        if (!(n >= 1)) { e.target.value = r.every; return toast('1 이상의 숫자를 적어 주세요'); }
+        r.every = n; await saveP(p); paintRep(); paint();
+      };
+      $('#rtask').onchange = async e => { r.task = e.target.value.trim(); await saveP(p); paintRep(); paint(); };
+      const stepBtn = (id, fn) => $(id).onclick = async () => { fn(); await saveP(p); paintRep(); paint(); };
+      stepBtn('#rtm', () => r.times = Math.max(0, (r.times || 0) - 1));
+      stepBtn('#rtp', () => r.times = (r.times || 0) + 1);
+      stepBtn('#rsm', () => r.start = Math.max(1, r.start - 1));
+      stepBtn('#rsp', () => r.start++);
+    }
+    $('#ron').onchange = async e => {
+      r.on = e.target.checked;
+      if (r.on) { r.start = c.rows + 1; r.every = r.every || 8; }
+      await saveP(p); paintRep(); paint();
+    };
+  };
+  paintRep(); paint();
+  $('#tap').onclick = async () => { await setRows(p, c, c.rows + 1); if (addRow <= c.rows) addRow = c.rows + 1; paint(); };
+  $('#undo').onclick = async () => { await setRows(p, c, c.rows - 1); paint(); };
+  $('#zero').onclick = async () => { if (confirm(`"${c.name}"을 0단으로 돌릴까요?`)) { await setRows(p, c, 0); paint(); } };
+  $('#setv').onclick = async () => {
+    const r = await formSheet('직접 입력', [{ k: 'rows', label: '지금 단수', type: 'number' }], { rows: c.rows });
+    if (r && r.values.rows !== '') { await setRows(p, c, r.values.rows); paint(); }
+  };
+  $('#addC').onclick = () => addCounter(p, true);
+  $('#arm').onclick = () => { addRow = Math.max(1, addRow - 1); paint(); };
+  $('#arp').onclick = () => { addRow++; paint(); };
+  const addMark = async () => {
+    const t = $('#mt').value.trim(); if (!t) return toast('할 일을 적어 주세요');
+    c.marks.push({ id: uid(), row: addRow, text: t }); $('#mt').value = ''; await saveP(p); paint();
+  };
+  $('#madd').onclick = addMark;
+  $('#mt').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addMark(); } };
+}
+
+/* ================= 도안 보기 ================= */
+async function viewPattern(pid, idx) {
+  const p = await DB.get('projects', pid);
+  const pt = p && p.patterns[idx];
+  if (!pt) { location.replace(p ? '#/project/' + pid : '#/'); return; }
+  const ss = await DB.all('sessions');
+  setHeader(pt.name, '#/project/' + pid, '<button class="hic" id="pmenu" aria-label="메뉴">⋯</button>');
+  document.body.classList.add('has-mini');
+  const url = await fileURL(pt.fileId);
+  const isImg = pt.type.startsWith('image/');
+  app.innerHTML = (isImg ? `
+    <div class="ptools">
+      <button data-z="-1">－</button><span id="zl">${Math.round(pt.zoom * 100)}%</span><button data-z="1">＋</button>
+      <span class="sep"></span>
+      <button data-m="-1">▲ 윗줄</button><button data-m="1">▼ 아랫줄</button>
+      <button id="mh">굵기</button><button id="dim">${pt.dim === false ? '주변 흐리게' : '흐림 끄기'}</button>
+    </div>
+    <div class="pview" id="pview"><div class="pin" id="pin" style="width:${pt.zoom * 100}%"><img src="${url}" id="pimg" alt="도안"><div class="marker" id="mk"></div></div></div>
+    <p class="muted small center">도안을 탭하면 그 위치로 줄 표시가 옮겨져요</p>` : `
+    <div class="card"><p style="margin-top:0">PDF 도안이에요.</p><a class="btn block" href="${url}" target="_blank" rel="noopener">PDF 열기</a>
+    <p class="muted small" style="margin-bottom:0">줄 표시는 사진 도안에서 쓸 수 있어요. 필요한 PDF 페이지를 스크린샷으로 찍어서 사진으로 추가해 보세요.</p></div>
+    <iframe class="pdfv" src="${url}" title="PDF 도안"></iframe>`) +
+    `<div class="mini"><button class="cn" id="mcn"></button><button id="mm" aria-label="한 단 빼기">−</button><b id="mrows"></b><button class="p" id="mp" aria-label="한 단 더하기">＋</button>
+     <span class="tm" id="mt"></span><button id="mtb" aria-label="타이머"></button></div>`;
+  const paint = () => {
+    const c = activeC(p);
+    $('#mcn').textContent = c ? c.name + ' ▾' : '카운터';
+    $('#mrows').textContent = c ? c.rows : '-';
+    $('#mtb').textContent = p.timerStart ? '❚❚' : '▶';
+    $('#mt').textContent = '⏱ ' + fmtTime(projTotal(p, ss));
+  };
+  paint();
+  $('#mcn').onclick = async () => {
+    const i = await choose('어느 카운터를 셀까요?', [...p.counters.map(c => `${c.id === p.activeCounter ? '● ' : ''}${c.name} · ${c.rows}단`), '＋ 카운터 추가']);
+    if (i < 0) return;
+    if (i === p.counters.length) return addCounter(p);
+    p.activeCounter = p.counters[i].id; await saveP(p); paint();
+  };
+  $('#mm').onclick = async () => { const c = activeC(p); if (c) { await setRows(p, c, c.rows - 1); paint(); } };
+  $('#mp').onclick = async () => { const c = activeC(p); if (c) { await setRows(p, c, c.rows + 1); paint(); } };
+  $('#mtb').onclick = async () => { const was = !!p.timerStart; await toggleTimer(p); if (was) ss.splice(0, ss.length, ...await DB.all('sessions')); paint(); };
+  startTick(() => { if (p.timerStart) paint(); });
+  $('#pmenu').onclick = async () => {
+    const i = await choose(pt.name, ['이름 바꾸기', '도안 삭제'], { red: [1] });
+    if (i === 0) {
+      const r = await formSheet('이름 바꾸기', [{ k: 'name', label: '도안 이름' }], pt);
+      if (r && r.values.name.trim()) { pt.name = r.values.name.trim(); await saveP(p); rerender(); }
+    } else if (i === 1 && confirm('이 도안을 삭제할까요?')) {
+      await delFile(pt.fileId); p.patterns.splice(idx, 1); await saveP(p); location.replace('#/project/' + pid);
+    }
+  };
+  if (!isImg) return;
+  const mk = $('#mk'), pin = $('#pin'), pv = $('#pview'), img = $('#pimg');
+  const ZS = [1, 1.5, 2, 3, 4], HS = [1.5, 2, 3, 4, 6, 8, 12];
+  const clamp = v => Math.max(0, Math.min(100, v));
+  const place = () => { mk.style.top = (pt.markerY - pt.markerH / 2) + '%'; mk.style.height = pt.markerH + '%'; mk.classList.toggle('dim', pt.dim !== false); };
+  const center = () => { pv.scrollTop = pin.offsetHeight * pt.markerY / 100 - pv.clientHeight / 2; };
+  place();
+  if (img.complete) center(); else img.onload = center;
+  pin.onclick = async e => { const r = pin.getBoundingClientRect(); pt.markerY = clamp((e.clientY - r.top) / r.height * 100); place(); await saveP(p); };
+  $$('[data-m]').forEach(b => b.onclick = async () => { pt.markerY = clamp(pt.markerY + Number(b.dataset.m) * pt.markerH); place(); center(); await saveP(p); });
+  $$('[data-z]').forEach(b => b.onclick = async () => {
+    let i = ZS.indexOf(pt.zoom); if (i < 0) i = 0;
+    pt.zoom = ZS[Math.max(0, Math.min(ZS.length - 1, i + Number(b.dataset.z)))];
+    pin.style.width = pt.zoom * 100 + '%'; $('#zl').textContent = Math.round(pt.zoom * 100) + '%';
+    requestAnimationFrame(center); await saveP(p);
+  });
+  $('#mh').onclick = async () => { const i = HS.indexOf(pt.markerH); pt.markerH = HS[(i + 1) % HS.length]; place(); toast(`줄 표시 굵기 ${HS.indexOf(pt.markerH) + 1} / ${HS.length}`); await saveP(p); };
+  $('#dim').onclick = async () => { pt.dim = pt.dim === false; place(); $('#dim').textContent = pt.dim === false ? '주변 흐리게' : '흐림 끄기'; await saveP(p); };
+}
+
+/* ================= 최종 노트 ================= */
+const KINDS = [
+  { id: 'cardigan', name: '가디건', kw: ['가디건', 'cardigan', '자켓', 'jacket'] },
+  { id: 'socks', name: '양말', kw: ['양말', 'sock', '삭스'] },
+  { id: 'bag', name: '가방', kw: ['가방', '백', 'bag', '파우치', 'pouch', '토트', 'tote', '바구니'] },
+  { id: 'mitten', name: '장갑', kw: ['장갑', 'glove', 'mitten', '미튼', '벙어리', '워머'] },
+  { id: 'scarf', name: '목도리', kw: ['목도리', '머플러', 'muffler', '스카프', 'scarf', '숄', 'shawl', '스누드', 'snood', '넥워머'] },
+  { id: 'doll', name: '인형', kw: ['인형', 'doll', '아미구루미', 'amigurumi', '애착', '토끼', '곰', '키링'] },
+  { id: 'sweater', name: '스웨터', kw: ['스웨터', 'sweater', '풀오버', 'pullover', '니트', '베스트', 'vest', '탑', 'top', '티'] },
+  { id: 'yarn', name: '그 외', kw: [] },
+];
+function autoKind(...texts) {
+  const t = texts.filter(Boolean).join(' ').toLowerCase();
+  return (KINDS.find(k => k.kw.some(w => t.includes(w))) || KINDS[KINDS.length - 1]).id;
+}
+const NC = { ink: '#463f5c', mut: '#9891ab', acc: '#7f69c2', soft: '#c9bbe9', fill: '#ebe4fa', paper: '#eeebf5', brown: '#8f7a8a' };
+// 작품 그림: 연보라 바탕 + 보라 테두리 + 뜨개 무늬 (300×300 기준)
+function drawKind(ctx, id, cx, cy, size) {
+  const S = size / 300;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(S, S);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const shape = (fn, fill = NC.fill) => { ctx.beginPath(); fn(); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = NC.acc; ctx.lineWidth = 6; ctx.stroke(); };
+  const line = (pts, c = NC.soft, w = 4) => { ctx.beginPath(); ctx.moveTo(...pts[0]); for (const p of pts.slice(1)) ctx.lineTo(...p); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); };
+  const vs = (x0, x1, y, step = 22) => { for (let x = x0; x <= x1; x += step) line([[x - 7, y - 6], [x, y + 5], [x + 7, y - 6]]); };
+  const ribs = (x0, x1, y0, y1, step = 12) => { for (let x = x0; x <= x1; x += step) line([[x, y0], [x, y1]], NC.soft, 3.5); };
+  const top = (vneck) => {
+    shape(() => {
+      ctx.moveTo(-32, -98); ctx.lineTo(-88, -82); ctx.lineTo(-150, 52); ctx.lineTo(-118, 68); ctx.lineTo(-82, -6);
+      ctx.lineTo(-82, 112); ctx.lineTo(82, 112); ctx.lineTo(82, -6); ctx.lineTo(118, 68); ctx.lineTo(150, 52); ctx.lineTo(88, -82); ctx.lineTo(32, -98);
+      if (vneck) ctx.lineTo(0, -38); else ctx.quadraticCurveTo(0, -66, -32, -98);
+      ctx.closePath();
+    });
+    ribs(-74, 74, 92, 108); line([[-82, 88], [82, 88]], NC.acc, 4);
+    line([[-146, 36], [-112, 52]], NC.acc, 4); line([[146, 36], [112, 52]], NC.acc, 4);
+  };
+  if (id === 'sweater') {
+    top(false);
+    line([[-32, -98], [-26, -86]], NC.acc, 4); ctx.beginPath(); ctx.moveTo(-26, -86); ctx.quadraticCurveTo(0, -60, 26, -86); ctx.strokeStyle = NC.acc; ctx.lineWidth = 4; ctx.stroke();
+    for (const y of [-30, 8, 46]) vs(-56, 56, y, 28);
+  } else if (id === 'cardigan') {
+    top(true);
+    line([[0, -38], [0, 112]], NC.acc, 4); line([[10, -24], [10, 112]], NC.soft, 3);
+    ctx.fillStyle = NC.acc; for (const y of [-8, 26, 60]) { ctx.beginPath(); ctx.arc(-12, y, 6.5, 0, 7); ctx.fill(); }
+    for (const y of [-6, 30, 64]) { vs(-62, -34, y, 28); vs(34, 62, y, 28); }
+  } else if (id === 'socks') {
+    ctx.translate(-10, 0);
+    shape(() => { ctx.moveTo(-50, -132); ctx.lineTo(22, -132); ctx.lineTo(22, 14); ctx.lineTo(80, 14); ctx.quadraticCurveTo(136, 14, 136, 60); ctx.quadraticCurveTo(136, 106, 80, 106); ctx.lineTo(-6, 106); ctx.quadraticCurveTo(-50, 106, -50, 60); ctx.closePath(); });
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = NC.soft; ctx.beginPath(); ctx.moveTo(-50, 40); ctx.quadraticCurveTo(-50, 106, 4, 106); ctx.lineTo(4, 74); ctx.quadraticCurveTo(-22, 74, -22, 40); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(98, 14); ctx.quadraticCurveTo(136, 14, 136, 60); ctx.quadraticCurveTo(136, 106, 98, 106); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ribs(-40, 14, -124, -98, 11); line([[-50, -94], [22, -94]], NC.acc, 4);
+    line([[-50, -58], [22, -58]], NC.soft, 9); line([[-50, -30], [22, -30]], NC.soft, 9);
+    vs(-34, 8, 0, 21);
+  } else if (id === 'bag') {
+    ctx.beginPath(); ctx.ellipse(0, -36, 58, 84, 0, Math.PI, 0); ctx.strokeStyle = NC.acc; ctx.lineWidth = 14; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, -36, 58, 84, 0, Math.PI, 0); ctx.strokeStyle = NC.fill; ctx.lineWidth = 5; ctx.stroke();
+    shape(() => ctx.roundRect(-108, -38, 216, 156, 28));
+    ribs(-96, 96, -30, -8, 12); line([[-108, -4], [108, -4]], NC.acc, 4);
+    for (const y of [22, 52, 82]) vs(-80, 80, y, 32);
+  } else if (id === 'mitten') {
+    shape(() => { ctx.moveTo(-50, 8); ctx.quadraticCurveTo(-112, 2, -104, -48); ctx.quadraticCurveTo(-98, -84, -70, -66); ctx.lineTo(-48, -40); });
+    shape(() => { ctx.moveTo(-52, 118); ctx.lineTo(-52, -44); ctx.bezierCurveTo(-52, -130, 72, -130, 72, -44); ctx.lineTo(72, 118); ctx.closePath(); });
+    ribs(-42, 62, 78, 112, 12); line([[-52, 72], [72, 72]], NC.acc, 4);
+    ctx.fillStyle = NC.soft; ctx.beginPath(); ctx.moveTo(10, -6); ctx.bezierCurveTo(-20, -34, -26, 4, 10, 26); ctx.bezierCurveTo(46, 4, 40, -34, 10, -6); ctx.fill();
+    vs(-26, 46, -62, 24); vs(-26, 46, 48, 24);
+  } else if (id === 'scarf') {
+    ctx.rotate(-0.42);
+    shape(() => ctx.roundRect(-44, -128, 88, 256, 14));
+    for (const y of [-96, -56, 56, 96]) line([[-44, y], [44, y]], NC.soft, 12);
+    vs(-22, 22, -10, 22); vs(-22, 22, 16, 22);
+    for (let x = -36; x <= 36; x += 12) { line([[x, -130], [x, -152]], NC.acc, 4); line([[x, 130], [x, 152]], NC.acc, 4); }
+  } else if (id === 'doll') {
+    shape(() => ctx.ellipse(0, 78, 66, 58, 0, 0, 7));
+    shape(() => ctx.ellipse(-70, 66, 20, 28, 0.5, 0, 7)); shape(() => ctx.ellipse(70, 66, 20, 28, -0.5, 0, 7));
+    shape(() => ctx.arc(-56, -96, 26, 0, 7)); shape(() => ctx.arc(56, -96, 26, 0, 7));
+    ctx.fillStyle = NC.soft; ctx.beginPath(); ctx.arc(-56, -96, 12, 0, 7); ctx.arc(56, -96, 12, 0, 7); ctx.fill();
+    shape(() => ctx.arc(0, -36, 74, 0, 7));
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, -14, 30, 22, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = NC.ink; ctx.beginPath(); ctx.arc(-28, -46, 7, 0, 7); ctx.arc(28, -46, 7, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, -22, 9, 6, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(236,150,180,.45)'; ctx.beginPath(); ctx.arc(-48, -18, 11, 0, 7); ctx.arc(48, -18, 11, 0, 7); ctx.fill();
+    vs(-30, 30, 74, 30);
+  } else {
+    ctx.strokeStyle = NC.brown; ctx.lineWidth = 9;
+    line([[-150, -140], [90, 150]], NC.brown, 9); line([[150, -140], [-90, 150]], NC.brown, 9);
+    ctx.fillStyle = NC.brown; ctx.beginPath(); ctx.arc(-150, -140, 10, 0, 7); ctx.arc(150, -140, 10, 0, 7); ctx.fill();
+    shape(() => ctx.arc(0, 0, 104, 0, 7));
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 101, 0, 7); ctx.clip();
+    ctx.strokeStyle = NC.soft; ctx.lineWidth = 4;
+    for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(i * 30, 0, 34, 96, 0.5, 0, 7); ctx.stroke(); }
+    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(98, 30); ctx.bezierCurveTo(190, 60, 120, 160, 230, 150); ctx.strokeStyle = NC.acc; ctx.lineWidth = 5; ctx.stroke();
+  }
+  ctx.restore();
+}
+function kindThumb(id) {
+  const c = document.createElement('canvas'); c.width = 200; c.height = 200;
+  const x = c.getContext('2d'); x.fillStyle = NC.paper; x.fillRect(0, 0, 200, 200); drawKind(x, id, 100, 100, 150);
+  return c;
+}
+const MEMO_MAX = 22;
+function noteSheet(title, def) {
+  return new Promise(res => {
+    openSheet(`<h3>${esc(title)}</h3>
+      <div class="lbl">그림</div><div class="kinds" id="kinds">${KINDS.map(k => `<button data-k="${k.id}" class="${k.id === def.kind ? 'on' : ''}"><span>${k.name}</span></button>`).join('')}</div>
+      <p class="muted small" style="margin:2px 0 12px">${esc(def.hint || '')}</p>
+      <label class="fld"><span>한 줄 메모 <em id="mc" style="font-style:normal">${(def.memo || '').length}/${MEMO_MAX}</em></span><input id="nm1" maxlength="${MEMO_MAX}" value="${esc(def.memo || '')}" placeholder="예: 매일 조금씩 자라는 게 좋았어"></label>
+      <div class="sbtns"><span style="flex:1"></span><button class="btn ghost" id="nc">취소</button><button class="btn" id="nk">${def.ok || '노트 만들기'}</button></div>`, () => res(null));
+    let kind = def.kind;
+    $$('#kinds button').forEach(b => {
+      b.prepend(kindThumb(b.dataset.k));
+      b.onclick = () => { kind = b.dataset.k; $$('#kinds button').forEach(x => x.classList.toggle('on', x === b)); };
+    });
+    $('#nm1').oninput = e => $('#mc').textContent = `${e.target.value.length}/${MEMO_MAX}`;
+    $('#nc').onclick = () => { closeSheet(); res(null); };
+    $('#nk').onclick = () => { const memo = $('#nm1').value.trim(); closeSheet(); res({ kind, memo }); };
+  });
+}
+async function createNote(p) {
+  const pat = p.patternName || p.patterns.map(x => x.name).join(' ');
+  const kind = autoKind(pat, p.name);
+  const r = await noteSheet('최종 노트 만들기', { kind, hint: `지금까지의 기록으로 인스타용 정사각형 노트를 만들어요. 그림은 ${pat ? `도안 이름 "${pat}"` : '프로젝트 이름'}에 맞춰 골라 뒀어요.` });
+  if (!r) return;
+  const n = { id: uid(), projectId: p.id, createdAt: Date.now(), kind: r.kind, memo: r.memo, snap: await buildSnap(p) };
+  await DB.put('notes', n);
+  location.hash = '#/note/' + n.id;
+}
+async function buildSnap(p) {
+  const [ss, yarns, needles] = await Promise.all([DB.all('sessions'), DB.all('yarns'), DB.all('needles')]);
+  const totals = dayTotals(ss.filter(s => s.projectId === p.id), [p]);
+  const yarnLine = [...p.yarnUses.map(u => { const y = yarns.find(x => x.id === u.yarnId); return y ? [y.name, y.color, u.balls ? `${u.balls}볼` : ''].filter(Boolean).join(' ') : ''; }), p.yarn].filter(Boolean).join(' · ');
+  const needleLine = [...p.needleIds.map(id => { const n = needles.find(x => x.id === id); return n ? needleLabel(n) : ''; }), p.needle].filter(Boolean).join(' · ');
+  return {
+    name: p.name, status: p.status, startDate: p.startDate, endDate: p.endDate, totalMs: projTotal(p, ss),
+    knitDays: Object.values(totals).filter(v => v > 0).length,
+    daily: Object.keys(totals).sort().map(k => ({ date: k, ms: totals[k] })),
+    yarnLine, needleLine, pattern: p.patternName || p.patterns.map(x => x.name).join(', '),
+  };
+}
+const md = k => { const [, m, d] = k.split('-').map(Number); return `${m}월 ${d}일`; };
+const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1); return w + ((c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? a : b); };
+function noteStats(s, createdAt) {
+  const endK = s.endDate || dateKey(createdAt);
+  const startK = s.startDate || (s.daily[0] && s.daily[0].date) || endK;
+  const span = startK <= endK ? Math.round((keyStart(endK) - keyStart(startK)) / DAY) + 1 : 0;
+  const tm = s.totalMs < 60000 ? (fmtDur(s.totalMs) || '0초') : fmtHM(s.totalMs);
+  const prose = [];
+  if (span) prose.push(s.knitDays ? `${span}일 가운데 ${s.knitDays}일, 바늘을 들었어요` : '아직 시간 기록은 없어요');
+  if (s.totalMs) prose.push(`모두 ${josa(tm, '이', '가')} 이 안에 담겼어요`);
+  const range = s.endDate ? `${md(startK)}부터 ${md(endK)}까지` : `${md(startK)}에 시작해서, 지금도 뜨는 중`;
+  return { startK, endK, span, prose, range };
+}
+// 예전 노트도 새 모양으로 보이게
+function normNote(n) {
+  const s = n.snap;
+  if (s.yarnLine === undefined) { s.yarnLine = (s.yarns || []).join(' · '); s.needleLine = (s.needles || []).join(' · '); s.pattern = (s.patterns || []).join(', '); }
+  if (!n.kind) n.kind = autoKind(s.pattern, s.name);
+  if (n.memo === undefined) n.memo = (s.review || '').split('\n')[0].slice(0, MEMO_MAX);
+  return n;
+}
+async function viewNote(id) {
+  const n0 = await DB.get('notes', id);
+  if (!n0) { location.replace('#/'); return; }
+  const n = normNote(n0);
+  setHeader('최종 노트', '#/project/' + n.projectId, '<button class="hic" id="nmenu" aria-label="메뉴">⋯</button>');
+  app.innerHTML = `<p class="muted center" id="ld">노트 그리는 중…</p><img class="noteimg" id="ni" alt="최종 노트" hidden>
+    <button class="btn block" id="nimg">🖼 이미지로 저장</button>
+    <button class="btn ghost block" id="nedit" style="margin-top:8px">그림 · 메모 바꾸기</button>
+    <p class="muted small center">${dotDate(dateKey(n.createdAt))}까지의 기록으로 만든 노트예요. 최신 내용이 필요하면 프로젝트에서 새로 만들어 주세요.</p>`;
+  let blob;
+  try {
+    blob = await noteImage(n);
+    $('#ni').src = URL.createObjectURL(blob); $('#ni').hidden = false; $('#ld').remove();
+  } catch (e) { $('#ld').textContent = '노트를 그리지 못했어요'; }
+  $('#nimg').onclick = async () => {
+    if (!blob) return;
+    const file = new File([blob], `${n.snap.name}-노트-${dateKey(n.createdAt)}.png`.replace(/[\\/:*?"<>|]/g, ''), { type: 'image/png' });
+    await shareOrDownload(file, '사진 앱에 저장하려면 공유 창에서 "이미지 저장"을 누르세요');
+  };
+  $('#nedit').onclick = async () => {
+    const r = await noteSheet('그림 · 메모 바꾸기', { kind: n.kind, memo: n.memo, ok: '저장' });
+    if (r) { n.kind = r.kind; n.memo = r.memo; await DB.put('notes', n); rerender(); }
+  };
+  $('#nmenu').onclick = async () => {
+    const i = await choose('최종 노트', ['노트 삭제'], { red: [0] });
+    if (i === 0 && confirm('이 노트를 삭제할까요?')) { await DB.del('notes', n.id); location.replace('#/project/' + n.projectId); }
+  };
+}
+// 인스타용 정사각형 (1080×1080)
+async function noteImage(n) {
+  const s = n.snap, W = 1080, CX = W / 2, IW = 860;
+  try { await Promise.all([document.fonts.load('40px Jua'), document.fonts.load('40px "Gowun Batang"')]); } catch (e) {}
+  const FAM = { j: 'Jua, "Apple SD Gothic Neo", sans-serif', s: '"Gowun Batang", AppleMyungjo, serif' };
+  const st = noteStats(s, n.createdAt);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = W;
+  const ctx = cv.getContext('2d');
+  const font = (f, px) => `${px}px ${FAM[f]}`;
+  const fit = (t, f, px, w) => { ctx.font = font(f, px); if (ctx.measureText(t).width <= w) return t; let x = t; while (x.length > 1 && ctx.measureText(x + '…').width > w) x = x.slice(0, -1); return x + '…'; };
+  const msBy = Object.fromEntries(s.daily.map(d => [d.date, d.ms]));
+  let days = [];
+  if (st.span) for (let k = st.startK, i = 0; k <= st.endK && i < 400; k = addDays(k, 1), i++) days.push(k);
+  if (days.length > 248) days = days.slice(-248);
+  const maxMs = Math.max(1, ...days.map(k => msBy[k] || 0));
+  const gap = 6, cols = days.length ? Math.max(Math.min(days.length, 14), Math.ceil(days.length / 3)) : 0;
+  const cell = cols ? Math.min(34, (IW - (cols - 1) * gap) / cols) : 0;
+  const gRows = cols ? Math.ceil(days.length / cols) : 0;
+  const info = [['실', s.yarnLine], ['바늘', s.needleLine], ['도안', s.pattern]].filter(([, v]) => v);
+
+  const layout = draw => {
+    let y = 0;
+    const T = (t, f, px, color, lh) => { if (draw) { ctx.font = font(f, px); ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.fillText(t, CX, y + px); } y += lh || px * 1.5; };
+    const vrow = (n, w = 5, gp = 30, h = 16) => {
+      if (draw) { ctx.save(); ctx.strokeStyle = NC.soft; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; const x0 = CX - gp * (n - 1) / 2;
+        for (let i = 0; i < n; i++) { const x = x0 + i * gp; ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x, y + h); ctx.lineTo(x + 9, y); ctx.stroke(); } ctx.restore(); }
+      y += h;
+    };
+    T(s.status === '완성' ? '다 뜨고 남기는 기록' : '뜨는 중에 남기는 기록', 's', 24, NC.mut, 40);
+    y += 8;
+    if (draw) drawKind(ctx, n.kind, CX, y + 105, 210);
+    y += 222;
+    let tp = 56; ctx.font = font('s', tp); while (tp > 40 && ctx.measureText(s.name).width > IW) { tp -= 2; ctx.font = font('s', tp); }
+    T(fit(s.name, 's', tp, IW), 's', tp, NC.ink, tp * 1.3);
+    T(st.range, 's', 28, NC.mut, 46);
+    y += 10; vrow(9); y += 26;
+    for (const line of st.prose) T(line, 's', 34, NC.ink, 54);
+    if (days.length) {
+      y += 22; T('날마다의 흔적', 'j', 24, NC.acc, 38);
+      const gw = cols * cell + (cols - 1) * gap, x0 = CX - gw / 2;
+      if (draw) days.forEach((k, i) => {
+        const ms = msBy[k] || 0, x = x0 + (i % cols) * (cell + gap), yy = y + Math.floor(i / cols) * (cell + gap);
+        ctx.fillStyle = ms ? `rgba(127,105,194,${0.25 + 0.75 * ms / maxMs})` : '#e2dcee';
+        ctx.beginPath(); ctx.roundRect(x, yy, cell, cell, Math.max(3, cell * 0.28)); ctx.fill();
+      });
+      y += gRows * (cell + gap) - gap + 8;
+      if (draw) { ctx.font = font('j', 20); ctx.fillStyle = NC.mut; ctx.textAlign = 'left'; ctx.fillText(dotDate(days[0]).slice(5), x0, y + 22);
+        ctx.textAlign = 'right'; ctx.fillText(dotDate(days[days.length - 1]).slice(5), x0 + gw, y + 22); }
+      y += 34;
+    }
+    if (info.length) {
+      y += 18;
+      for (const [k, v] of info) {
+        if (draw) {
+          ctx.font = font('j', 26); const lw = ctx.measureText(k).width + 18;
+          const val = fit(v, 's', 28, IW - 120); ctx.font = font('s', 28); const vw = ctx.measureText(val).width;
+          const x = CX - (lw + vw) / 2;
+          ctx.textAlign = 'left'; ctx.font = font('j', 26); ctx.fillStyle = NC.acc; ctx.fillText(k, x, y + 28);
+          ctx.font = font('s', 28); ctx.fillStyle = NC.ink; ctx.fillText(val, x + lw, y + 28);
+        }
+        y += 44;
+      }
+    }
+    const memo = String(n.memo || '').trim();
+    if (memo) { y += 14; T(fit(`“${memo}”`, 's', 32, IW), 's', 32, NC.ink, 50); }
+    y += 26; vrow(5, 4, 24, 12); y += 16;
+    T(`${dotDate(dateKey(n.createdAt))} · 뜨개노트`, 's', 22, NC.mut, 30);
+    return y;
+  };
+  const H = layout(false);
+  ctx.fillStyle = NC.paper; ctx.fillRect(0, 0, W, W);
+  ctx.fillStyle = 'rgba(120,100,170,.11)';
+  for (let yy = 24; yy < W; yy += 36) for (let xx = 24; xx < W; xx += 36) { ctx.beginPath(); ctx.arc(xx, yy, 1.8, 0, 7); ctx.fill(); }
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 4000; i++) { ctx.fillStyle = `rgba(90,70,130,${rnd() * 0.05})`; ctx.fillRect(rnd() * W, rnd() * W, 2, 2); }
+  ctx.strokeStyle = 'rgba(127,105,194,.28)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(34, 34, W - 68, W - 68, 28); ctx.stroke();
+  ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(44, 44, W - 88, W - 88, 22); ctx.stroke();
+  const room = W - 150, sc = Math.min(1, room / H);
+  ctx.save(); ctx.translate(CX * (1 - sc), (W - H * sc) / 2); ctx.scale(sc, sc);
+  layout(true); ctx.restore();
+  return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
+}
+
+/* ================= 검색 ================= */
+let searchQ = '', searchF = '전체';
+async function viewSearch() {
+  setHeader('검색', '#/');
+  const [ps, yarns, needles, ss] = await Promise.all([DB.all('projects'), DB.all('yarns'), DB.all('needles'), DB.all('sessions')]);
+  const FIELDS = { 프로젝트명: 'name', 실: 'yarn', 게이지: 'gauge', 바늘: 'needle' };
+  const idx = ps.map(p => ({ p, f: {
+    name: p.name,
+    yarn: [...p.yarnUses.map(u => yarns.find(y => y.id === u.yarnId)).filter(Boolean).map(yarnLabel), p.yarn].filter(Boolean).join(' / '),
+    gauge: p.gauge || '',
+    needle: [...p.needleIds.map(id => needles.find(n => n.id === id)).filter(Boolean).map(needleLabel), p.needle].filter(Boolean).join(' / '),
+  } }));
+  app.innerHTML = `<input id="q" type="search" placeholder="프로젝트명, 실, 게이지, 바늘" value="${esc(searchQ)}" enterkeyhint="search" style="margin-bottom:10px">
+    <div class="chips">${['전체', ...Object.keys(FIELDS)].map(f => `<button class="chip ${f === searchF ? 'on' : ''}" data-sf="${f}">${f}</button>`).join('')}</div>
+    <div id="res"></div>`;
+  const hl = (t, q) => { const i = t.toLowerCase().indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
+  const run = () => {
+    const q = searchQ.trim().toLowerCase();
+    if (!q) { $('#res').innerHTML = '<p class="muted center">예: "메리노", "4.5mm", "22코", "가디건"</p>'; return; }
+    const keys = searchF === '전체' ? Object.values(FIELDS) : [FIELDS[searchF]];
+    const names = { name: '프로젝트', yarn: '실', gauge: '게이지', needle: '바늘' };
+    const hits = idx.map(({ p, f }) => ({ p, m: keys.filter(k => f[k].toLowerCase().includes(q)).map(k => ({ k, t: f[k] })) })).filter(h => h.m.length);
+    $('#res').innerHTML = hits.length ? `<p class="muted small">${hits.length}개 프로젝트</p>` + hits.map(({ p, m }) => `<div class="card"><a class="pc" href="#/project/${p.id}"><div style="flex:1">
+      <div class="t"><span>${m.some(x => x.k === 'name') ? hl(p.name, q) : esc(p.name)}</span><em class="badge ${p.status}" style="font-style:normal">${p.status}</em></div>
+      ${m.filter(x => x.k !== 'name').map(x => `<div class="hit">${names[x.k]} · ${hl(x.t, q)}</div>`).join('')}
+      <div class="muted small">${dotDate(p.startDate)} · ${fmtHM(projTotal(p, ss))}</div></div></a></div>`).join('')
+      : '<div class="empty"><b>🔍</b>찾는 프로젝트가 없어요.</div>';
+  };
+  run();
+  $('#q').oninput = e => { searchQ = e.target.value; run(); };
+  $$('[data-sf]').forEach(b => b.onclick = () => { searchF = b.dataset.sf; $$('[data-sf]').forEach(x => x.classList.toggle('on', x === b)); run(); });
+  if (!searchQ) $('#q').focus();
+}
+
+/* ================= 실·바늘 재고 ================= */
+const NEEDLE_KINDS = ['대바늘', '줄바늘', '양면바늘', '코바늘', '기타'];
+async function viewStash(tab) {
+  setHeader('재고');
+  const seg = `<div class="seg"><a href="#/stash/yarn" class="${tab === 'yarn' ? 'on' : ''}">🧶 실</a><a href="#/stash/needle" class="${tab === 'needle' ? 'on' : ''}">🪡 바늘</a></div>`;
+  if (tab === 'needle') return viewNeedles(seg);
+  const ys = (await DB.all('yarns')).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko'));
+  const total = ys.reduce((s, y) => s + (+y.balls || 0), 0);
+  const rows = await Promise.all(ys.map(async y => {
+    const u = await fileURL(y.photo);
+    return `<div class="card item" data-id="${y.id}"><div class="th" style="${u ? `background-image:url('${u}')` : ''}">${u ? '' : '🧶'}</div>
+      <div class="mid"><div class="t">${esc(y.name || '이름 없음')}</div>
+      <div class="muted small">${esc([y.color, y.weight, y.fiber].filter(Boolean).join(' · '))}${y.grams ? ` · 1볼 ${esc(y.grams)}g` : ''}</div>
+      ${y.place ? `<div class="muted small">📍 ${esc(y.place)}</div>` : ''}</div>
+      <div class="qty"><button data-q="-1" aria-label="한 볼 빼기">−</button><b>${+y.balls || 0}</b><button data-q="1" aria-label="한 볼 더하기">＋</button></div></div>`;
+  }));
+  app.innerHTML = seg + `<p class="muted small" style="margin:0 4px 10px">실 ${ys.length}종 · 총 ${Math.round(total * 10) / 10}볼</p>` +
+    (rows.join('') || '<div class="empty"><b>🧺</b>가지고 있는 실을 기록해 보세요.</div>') + '<button class="fab" id="add">＋ 실 추가</button>';
+  const fields = [
+    { k: 'name', label: '실 이름 (브랜드·제품)' }, { k: 'color', label: '색상 · 색번호' },
+    { k: 'weight', label: '굵기', placeholder: '예: 중세, DK, 4ply' }, { k: 'fiber', label: '소재', placeholder: '예: 메리노 울 100%' },
+    { k: 'balls', label: '보유량 (볼)', type: 'number' }, { k: 'grams', label: '1볼 무게 (g)', type: 'number' },
+    { k: 'place', label: '보관 위치', placeholder: '예: 거실 수납함 2칸' }, { k: 'memo', label: '메모', type: 'textarea' },
+    { k: 'photoFile', label: '사진', type: 'file', accept: 'image/*' }];
+  const editYarn = async y => {
+    const isNew = !y; y = y || { id: uid(), balls: 1 };
+    const r = await formSheet(isNew ? '실 추가' : '실 편집', fields, y, { del: !isNew, delMsg: '이 실을 삭제할까요?' });
+    if (!r) return;
+    if (r === 'delete') { await delFile(y.photo); await DB.del('yarns', y.id); return rerender(); }
+    const { photoFile, ...v } = r.values;
+    Object.assign(y, v);
+    if (photoFile) { await delFile(y.photo); y.photo = await saveFile(await resizeImage(photoFile, 1200)); }
+    await DB.put('yarns', y); rerender();
+  };
+  $('#add').onclick = () => editYarn(null);
+  $$('.item').forEach(el => {
+    const y = ys.find(x => x.id === el.dataset.id);
+    el.onclick = () => editYarn(y);
+    $$('[data-q]', el).forEach(b => b.onclick = async e => {
+      e.stopPropagation();
+      y.balls = Math.max(0, (+y.balls || 0) + Number(b.dataset.q));
+      $('b', el).textContent = y.balls; await DB.put('yarns', y);
+    });
+  });
+}
+async function viewNeedles(seg) {
+  const ns = (await DB.all('needles')).sort((a, b) => (parseFloat(a.size) || 99) - (parseFloat(b.size) || 99));
+  const groups = NEEDLE_KINDS.map(k => [k, ns.filter(n => (n.kind || '기타') === k)]).filter(([, l]) => l.length);
+  app.innerHTML = seg + (groups.map(([k, l]) => `<div class="grp">${k} ${l.length}</div>` + l.map(n =>
+    `<div class="card item" data-id="${n.id}"><div class="th">🪡</div><div class="mid"><div class="t">${esc(n.size || '호수 미입력')}${n.length ? ` <span class="muted small">${esc(n.length)}</span>` : ''}</div>
+    ${n.memo ? `<div class="muted small">${esc(n.memo)}</div>` : ''}</div>${n.qty > 1 ? `<span class="muted">×${n.qty}</span>` : ''}</div>`).join('')).join('')
+    || '<div class="empty"><b>🪡</b>가지고 있는 바늘을 기록해 보세요.<br>프로젝트 시작 전에 호수 확인할 때 편해요.</div>') +
+    '<button class="fab" id="add">＋ 바늘 추가</button>';
+  const fields = [
+    { k: 'kind', label: '종류', type: 'select', options: NEEDLE_KINDS },
+    { k: 'size', label: '호수 / 굵기', placeholder: '예: 4.5mm 또는 6호' },
+    { k: 'length', label: '길이', placeholder: '예: 80cm' },
+    { k: 'qty', label: '개수', type: 'number' }, { k: 'memo', label: '메모', placeholder: '예: 소재, 브랜드' }];
+  const editN = async n => {
+    const isNew = !n; n = n || { id: uid(), kind: '대바늘', qty: 1 };
+    const r = await formSheet(isNew ? '바늘 추가' : '바늘 편집', fields, n, { del: !isNew, delMsg: '이 바늘을 삭제할까요?' });
+    if (!r) return;
+    if (r === 'delete') { await DB.del('needles', n.id); return rerender(); }
+    Object.assign(n, r.values); await DB.put('needles', n); rerender();
+  };
+  $('#add').onclick = () => editN(null);
+  $$('.item').forEach(el => el.onclick = () => editN(ns.find(x => x.id === el.dataset.id)));
+}
+
+/* ================= 계산기 ================= */
+function viewCalc() {
+  setHeader('계산기');
+  const f = (id, label) => `<label class="fld"><span>${label}</span><input id="${id}" type="text" inputmode="decimal"></label>`;
+  app.innerHTML = `
+  <section class="card"><h2>📏 게이지 환산</h2>
+    <p class="muted small" style="margin-top:0">도안 게이지와 내 게이지가 다를 때 도안의 코수·단수를 내 게이지로 바꿔요. (10cm 기준)</p>
+    <div class="g2">${f('g1', '도안 코수 / 10cm')}${f('g2', '도안 단수 / 10cm')}${f('g3', '내 코수 / 10cm')}${f('g4', '내 단수 / 10cm')}${f('g5', '도안에 나온 코수')}${f('g6', '도안에 나온 단수')}</div>
+    <div class="res" id="gr"></div></section>
+  <section class="card"><h2>📐 치수로 코수·단수 구하기</h2>
+    <div class="g2">${f('s1', '내 코수 / 10cm')}${f('s2', '내 단수 / 10cm')}${f('s3', '원하는 너비 (cm)')}${f('s4', '원하는 길이 (cm)')}</div>
+    <div class="res" id="sr"></div></section>
+  <section class="card"><h2>➕ 코 늘림 · 줄임 균등 분배</h2>
+    <p class="muted small" style="margin-top:0">한 단 안에서 늘리거나 줄일 코를 고르게 나눠요.</p>
+    <div class="g2">${f('d1', '지금 코수')}<label class="fld"><span>방법</span><select id="d2"><option>늘리기</option><option>줄이기</option></select></label></div>
+    ${f('d3', '늘리거나 줄일 코수')}
+    <div class="res" id="dr"></div></section>
+  <section class="card"><h2>🔁 단 간격 나누기</h2>
+    <p class="muted small" style="margin-top:0">예: 40단 동안 6번 늘리기 → 몇 단마다 하면 될까?</p>
+    <div class="g2">${f('r1', '총 단수')}${f('r2', '횟수')}</div>
+    <div class="res" id="rr"></div></section>`;
+  const KEY = 'knit-calc';
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  $$('#app input, #app select').forEach(el => { if (saved[el.id] != null) el.value = saved[el.id]; });
+  const v = id => { const n = parseFloat($('#' + id).value); return isFinite(n) && n > 0 ? n : 0; };
+  const calc = () => {
+    const out = {};
+    $$('#app input, #app select').forEach(el => out[el.id] = el.value);
+    try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) {}
+    const [g1, g2, g3, g4, g5, g6] = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'].map(v);
+    const gr = [];
+    if (g1 && g3 && g5) gr.push(`코수: 도안 ${g5}코 → <b>${Math.round(g5 * g3 / g1)}코</b>`);
+    if (g2 && g4 && g6) gr.push(`단수: 도안 ${g6}단 → <b>${Math.round(g6 * g4 / g2)}단</b>`);
+    if (g1 && g3 && g1 !== g3) gr.push(`<span class="muted small">도안 코수 그대로 뜨면 너비가 약 ${Math.abs(Math.round((g1 / g3 - 1) * 100))}% ${g1 > g3 ? '커져요' : '작아져요'}</span>`);
+    $('#gr').innerHTML = gr.join('<br>');
+    const [s1, s2, s3, s4] = ['s1', 's2', 's3', 's4'].map(v);
+    const sr = [];
+    if (s1 && s3) sr.push(`너비 ${s3}cm → <b>${Math.round(s3 * s1 / 10)}코</b>`);
+    if (s2 && s4) sr.push(`길이 ${s4}cm → <b>${Math.round(s4 * s2 / 10)}단</b>`);
+    $('#sr').innerHTML = sr.join('<br>');
+    const N = Math.round(v('d1')), k = Math.round(v('d3')), dec = $('#d2').value === '줄이기';
+    let dr = '';
+    if (N && k) {
+      if (dec && N < 2 * k) dr = '줄일 코수가 너무 많아요. (지금 코수의 절반까지 줄일 수 있어요)';
+      else {
+        const a = Math.floor(N / k), r = N - a * k;
+        const seg = (n, c) => !c ? '' : (dec ? (n - 2 > 0 ? `${n - 2}코 뜨고 2코 모아뜨기` : '2코 모아뜨기') : `${n}코 뜨고 1코 늘리기`) + ` × <b>${c}회</b>`;
+        dr = [seg(a, k - r), seg(a + 1, r)].filter(Boolean).join('<br>') + `<br><span class="muted small">결과: ${dec ? N - k : N + k}코</span>`;
+      }
+    }
+    $('#dr').innerHTML = dr;
+    const R = Math.round(v('r1')), K = Math.round(v('r2'));
+    let rr = '';
+    if (R && K) {
+      if (K > R) rr = '횟수가 총 단수보다 많아요.';
+      else {
+        const a = Math.floor(R / K), r = R - a * K;
+        rr = [r ? `${a + 1}단마다 × <b>${r}회</b>` : '', K - r ? `${a}단마다 × <b>${K - r}회</b>` : ''].filter(Boolean).join('<br>') + `<br><span class="muted small">총 ${R}단 동안 ${K}번</span>`;
+      }
+    }
+    $('#rr').innerHTML = rr;
+  };
+  $$('#app input, #app select').forEach(el => el.oninput = calc);
+  calc();
+}
+
+/* ================= 백업 · 설정 ================= */
+const bufToB64 = buf => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = rej; fr.readAsDataURL(new Blob([buf])); });
+const b64ToBuf = b64 => { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+function download(file) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+async function shareOrDownload(file, hint) {
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: file.name }); return true; }
+    catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  download(file); if (hint) toast(hint); return true;
+}
+async function exportBackup() {
+  toast('백업 파일 만드는 중…');
+  const out = { app: 'knit-notes', version: 2, exportedAt: new Date().toISOString() };
+  for (const s of DATA_STORES) out[s] = await DB.all(s);
+  out.settings = await DB.get('meta', 'settings') || null;
+  out.files = [];
+  for (const f of await DB.all('files')) out.files.push({ id: f.id, type: f.type, name: f.name, createdAt: f.createdAt, data: await bufToB64(f.data) });
+  const now = new Date();
+  const file = new File([JSON.stringify(out)], `뜨개노트-백업-${today()}-${pad(now.getHours())}${pad(now.getMinutes())}.json`, { type: 'application/json' });
+  if (!await shareOrDownload(file)) return toast('백업을 취소했어요');
+  await DB.put('meta', { id: 'backup', at: Date.now() });
+  toast('백업 파일을 만들었어요'); rerender();
+}
+async function importBackup(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch (e) { return toast('백업 파일을 읽을 수 없어요'); }
+  if (!data || data.app !== 'knit-notes') return toast('뜨개노트 백업 파일이 아니에요');
+  const when = data.exportedAt ? new Date(data.exportedAt).toLocaleString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  if (!confirm(`${when} 백업으로 복원할까요?\n지금 앱에 있는 데이터는 모두 이 백업 내용으로 바뀌어요.`)) return;
+  toast('복원하는 중…');
+  for (const s of [...DATA_STORES, 'files']) await DB.clear(s);
+  for (const k of Object.keys(urlCache)) delete urlCache[k];
+  for (const f of data.files || []) await DB.put('files', { id: f.id, type: f.type, name: f.name, createdAt: f.createdAt, data: b64ToBuf(f.data) });
+  for (const s of DATA_STORES) for (const o of data[s] || []) await DB.put(s, o);
+  if (data.settings) await DB.put('meta', data.settings);
+  await migrate();
+  toast(`복원했어요 (프로젝트 ${(data.projects || []).length}개)`);
+  location.hash = '#/';
+}
+async function viewSettings() {
+  setHeader('백업 · 설정');
+  const [meta, st, uf] = await Promise.all([DB.get('meta', 'backup'), getSettings(), DB.get('meta', 'userfont')]);
+  const [ps, ys, ns] = await Promise.all(['projects', 'yarns', 'needles'].map(s => DB.all(s)));
+  let est = '-';
+  try { const e = await navigator.storage.estimate(); est = `${(e.usage / 1048576).toFixed(1)}MB 사용 중`; } catch (e) {}
+  const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  app.innerHTML = `
+  <section class="card"><h2>💾 백업하기</h2>
+    <p class="muted small" style="margin-top:0">프로젝트·시간 기록·노트·도안·사진·재고를 파일 하나로 저장해요. 공유 창에서 <b>"파일에 저장" → iCloud Drive</b>를 고르면 폰을 바꿔도 복원할 수 있어요.</p>
+    <button class="btn block" id="exp">백업 파일 만들기</button>
+    <p class="small muted center" style="margin:10px 0 0">마지막 백업: ${meta ? new Date(meta.at).toLocaleString('ko-KR') : '없음'}</p></section>
+  <section class="card"><h2>📥 복원하기</h2>
+    <p class="muted small" style="margin-top:0">백업 파일을 불러오면 지금 데이터가 백업 내용으로 <b>모두 바뀌어요</b>.</p>
+    <label class="btn ghost block">백업 파일 불러오기<input type="file" hidden id="imp"></label></section>
+  <section class="card"><h2>🔤 앱 글꼴</h2>
+    <p class="muted small" style="margin-top:0">폰에 저장해 둔 글꼴 파일(.ttf, .otf)을 고르면 앱 전체 글꼴이 바뀌어요. 글꼴은 이 폰 안에만 저장되고 백업 파일에는 들어가지 않아요. (노트 이미지 글꼴은 그대로예요)</p>
+    <div class="kv"><span>지금 글꼴</span><span>${uf ? esc(uf.name) : '기본 (주아체)'}</span></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><label class="btn block" style="flex:1">글꼴 파일 불러오기<input type="file" hidden id="ufi"></label>${uf ? '<button class="btn ghost" id="ufd">기본으로</button>' : ''}</div></section>
+  <section class="card"><h2>🎯 하루 목표</h2>
+    <p class="muted small" style="margin-top:0">달력의 분홍 막대가 이 시간을 채우면 꽉 차요.</p>
+    <div class="stp"><button id="gm">−</button><span>${fmtHM(st.goalMin * 60000)}</span><button id="gp">＋</button></div></section>
+  <section class="card"><h2>📱 저장 상태</h2>
+    <div class="kv"><span>실행 방식</span><span>${standalone ? '홈 화면 앱 ✅' : '브라우저 ⚠️'}</span></div>
+    <div class="kv"><span>사용 공간</span><span>${est}</span></div>
+    <div class="kv"><span>데이터</span><span>프로젝트 ${ps.length} · 실 ${ys.length} · 바늘 ${ns.length}</span></div>
+    ${standalone ? '' : '<p class="small" style="color:var(--red);margin-bottom:0">Safari에서 공유 버튼 → "홈 화면에 추가"를 누른 뒤 홈 화면 아이콘으로 실행하세요. 브라우저 탭에서 쓰면 오래 안 열었을 때 데이터가 지워질 수 있어요.</p>'}
+  </section>
+  <p class="center small muted">뜨개노트 v${VERSION} · 모든 데이터는 이 폰에만 저장돼요<br>폰트: 배달의민족 주아체, 고운바탕 (OFL)</p>`;
+  $('#exp').onclick = exportBackup;
+  $('#ufi').onchange = e => { const f = e.target.files[0]; if (f) loadUserFont(f); e.target.value = ''; };
+  if ($('#ufd')) $('#ufd').onclick = async () => { await DB.del('meta', 'userfont'); await applyUserFont(); toast('기본 글꼴로 돌렸어요'); rerender(); };
+  $('#imp').onchange = e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ''; };
+  const g = async d => { st.goalMin = Math.max(15, Math.min(600, st.goalMin + d)); await DB.put('meta', { id: 'settings', ...st }); rerender(); };
+  $('#gm').onclick = () => g(-15); $('#gp').onclick = () => g(15);
+}
+
+/* ================= 내 글꼴 =================
+   구입한 글꼴 파일은 앱 코드(호스팅)에 넣지 않고, 이 폰 안에만 저장해서 씁니다. 백업 파일에도 넣지 않아요. */
+async function applyUserFont() {
+  const f = await DB.get('meta', 'userfont');
+  const root = document.documentElement.style;
+  if (!f) { root.removeProperty('--font'); return; }
+  try {
+    const ff = new FontFace('MyFont', f.data);
+    await ff.load(); document.fonts.add(ff);
+    root.setProperty('--font', `'MyFont', 'Jua', -apple-system, "Apple SD Gothic Neo", sans-serif`);
+  } catch (e) { root.removeProperty('--font'); }
+}
+async function loadUserFont(file) {
+  const data = await file.arrayBuffer();
+  try { const ff = new FontFace('MyFontTest', data); await ff.load(); }
+  catch (e) { return toast('글꼴 파일을 읽지 못했어요 (.ttf, .otf, .woff 파일인지 확인해 주세요)'); }
+  await DB.put('meta', { id: 'userfont', name: file.name, data });
+  await applyUserFont(); toast('글꼴을 바꿨어요'); rerender();
+}
+
+/* ================= 시작 ================= */
+(async () => {
+  try { await DB.open(); }
+  catch (e) { app.innerHTML = '<div class="card">이 브라우저에서는 저장소를 열 수 없어요. Safari에서 열어 주세요.</div>'; return; }
+  await migrate();
+  await applyUserFont();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  render();
+})();
+</script>
+</body>
+</html>
