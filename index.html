@@ -105,6 +105,7 @@ main{padding:14px 14px 0;max-width:680px;margin:0 auto}
 .stale button.p{background:var(--accent);color:#fff}
 .donebox{text-align:center;background:var(--soft2);border-radius:18px;padding:16px;margin:8px 0 24px}
 .btn.done{margin:8px 0 12px;padding:16px;font-size:19px}
+.stp .gset{width:auto;min-width:110px;font-size:17px;color:var(--ink);text-decoration:underline dotted;text-underline-offset:4px}
 .stp input{width:70px;text-align:center;border:0;background:none;padding:10px 0;font-size:18px}
 .dc .bar{position:absolute;left:6px;right:6px;bottom:7px;height:5px;border-radius:9px;background:#e3dcf2;overflow:hidden}
 .dc .bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
@@ -235,6 +236,17 @@ dl.info dt{color:var(--muted)}dl.info dd{margin:0;white-space:pre-wrap;word-brea
 .qty{display:flex;align-items:center;gap:6px}
 .qty button{width:34px;height:34px;border-radius:10px;border:0;background:var(--chip);font-size:18px}
 .qty b{min-width:26px;text-align:center}
+.wchips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 14px}
+.wchips .chip{padding:9px 14px;font-size:15px;background:#f5f1fa}
+.wchips .chip.on{background:var(--accent);color:#fff}
+.wchips.sm{margin:8px 0 14px}.wchips.sm .chip{padding:6px 12px;font-size:14px}
+#nsb .lbl{margin-bottom:6px}
+#nsb input + .lbl{margin-top:16px}
+.rowl{display:flex;justify-content:space-between;align-items:center}
+.useg{display:inline-flex;background:var(--chip);border-radius:12px;padding:3px}
+.useg button{border:0;background:none;border-radius:10px;padding:6px 14px;font-size:15px;color:var(--muted)}
+.useg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.orow input{padding:8px 10px}
 .orow{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:6px}
 .orow span{flex:1}
 .orow button{width:40px;height:40px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);font-size:15px}
@@ -313,7 +325,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <div id="toast"></div>
 <script>
 'use strict';
-const VERSION = '0.5.1';
+const VERSION = '0.6.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -1507,7 +1519,6 @@ async function viewSearch() {
 }
 
 /* ================= 실·바늘 재고 ================= */
-const NEEDLE_KINDS = ['대바늘', '줄바늘', '교체형 팁', '케이블', '양면바늘', '코바늘', '기타'];
 async function viewStash(tab) {
   setHeader('재고');
   const seg = `<div class="seg"><a href="#/stash/yarn" class="${tab === 'yarn' ? 'on' : ''}">🧶 실</a><a href="#/stash/needle" class="${tab === 'needle' ? 'on' : ''}"><span style="display:inline-block;width:22px;height:22px;vertical-align:-5px">${needleIcon('대바늘').replace('width="34" height="34"', 'width="22" height="22"')}</span> 바늘</a></div>`;
@@ -1553,12 +1564,16 @@ async function viewStash(tab) {
 }
 // 굵기를 mm 숫자로: "2/0호 (2.0mm)" → 2.0, "4.5mm (US 7)" → 4.5, "60cm" → 60
 function sizeMM(n) {
+  if (typeof n.mm === 'number' && isFinite(n.mm)) return n.mm;
   const t = String(n.size || '');
   const m = t.match(/(\d+(?:\.\d+)?)\s*mm/i) || t.match(/(\d+(?:\.\d+)?)/);
   return m ? parseFloat(m[1]) : 999;
 }
 // 바늘 종류별 귀여운 아이콘
-function needleIcon(kind) {
+function needleIcon(kind, cat) {
+  if (cat === '코바늘' || kind === '모사용바늘' || kind === '레이스바늘') kind = '코바늘';
+  else if (kind === '조립식바늘') kind = '교체형 팁';
+  else if (cat === '케이블') kind = '케이블';
   const W = '<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">';
   // 끝이 뾰족한 바늘 한 개 (x1,y1 꼭지 → x2,y2 뾰족한 끝)
   const stick = (x1, y1, x2, y2, c = '#c9a27e', w = 3.4) => {
@@ -1586,75 +1601,188 @@ function needleIcon(kind) {
     <path d="M14.6 26.4 q5.4 2 10.8 0 M14 29.6 q6 2.2 12 0 M15.4 32.6 q4.6 1.6 9.2 0" fill="none" stroke="#c9bbe9" stroke-width="1.2"/></svg>`;
 }
 async function viewNeedles(seg) {
-  // 같은 세트 안에서는 종류(팁 → 케이블) 다음 굵기순으로 자동 정렬
-  const ns = (await DB.all('needles')).sort((a, b) => NEEDLE_KINDS.indexOf(a.kind) - NEEDLE_KINDS.indexOf(b.kind) || sizeMM(a) - sizeMM(b) || String(a.length || '').localeCompare(String(b.length || ''), 'ko', { numeric: true }));
-  // 브랜드·세트별로 묶고, 브랜드가 없으면 종류별로 묶음
+  // 같은 세트 안에서는 모양 순서 → 굵기순으로 자동 정렬
+  const ord = n => { const i = N_ORDER.indexOf(n.kind || (n.cat === '케이블' ? '케이블' : '')); return i < 0 ? 99 : i; };
+  const ns = (await DB.all('needles')).sort((a, b) => ord(a) - ord(b) || sizeMM(a) - sizeMM(b) || String(a.length || '').localeCompare(String(b.length || ''), 'ko', { numeric: true }));
   const gmap = new Map();
-  for (const n of ns) { const g = n.brand || n.kind || '기타'; if (!gmap.has(g)) gmap.set(g, []); gmap.get(g).push(n); }
+  for (const n of ns) { const g = n.brand || n.kind || n.cat || '기타'; if (!gmap.has(g)) gmap.set(g, []); gmap.get(g).push(n); }
   const order = ((await DB.get('meta', 'needleOrder')) || { list: [] }).list;
   const rank = g => { const i = order.indexOf(g); return i < 0 ? 1e6 : i; };
   const groups = [...gmap.entries()].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0], 'ko'));
   let openG = new Set(); try { openG = new Set(JSON.parse(localStorage.getItem('knit-open-needles') || '[]')); } catch (e) {}
-  const item = n => `<div class="card item" data-id="${n.id}"><div class="th">${needleIcon(n.kind)}</div><div class="mid"><div class="t">${esc(n.size || '호수 미입력')}${n.length ? ` <span class="muted small">${esc(n.length)}</span>` : ''}</div>
-    <div class="muted small">${esc([n.brand ? n.kind : '', n.memo].filter(Boolean).join(' · '))}</div></div>${n.qty > 1 ? `<span class="muted">×${n.qty}</span>` : ''}</div>`;
-  app.innerHTML = seg + `<div class="sec-h" style="margin:0 4px 10px"><span class="muted small">바늘 ${ns.length}개 · 세트를 누르면 펼쳐져요</span>${groups.length > 1 ? '<button class="link sm" id="ord">세트 순서 편집</button>' : ''}</div>` +
-    (groups.map(([g, l]) => `<details class="ngrp" data-g="${esc(g)}" ${openG.has(g) ? 'open' : ''}><summary><b>${esc(g)}</b><span class="muted small">${[...new Set(l.map(x => x.kind))].join(' · ')} · ${l.length}개</span></summary>${l.map(item).join('')}</details>`).join('')
+  const saveOpen = () => { try { localStorage.setItem('knit-open-needles', JSON.stringify([...openG])); } catch (e) {} };
+  const item = n => `<div class="card item" data-id="${n.id}"><div class="th">${needleIcon(n.kind, n.cat)}</div><div class="mid"><div class="t">${esc(n.size || '호수 미입력')}${n.length ? ` <span class="muted small">${esc(n.length)}</span>` : ''}</div>
+    <div class="muted small">${esc([n.brand ? (n.kind || n.cat) : '', n.memo].filter(Boolean).join(' · '))}</div></div>${n.qty > 1 ? `<span class="muted">×${n.qty}</span>` : ''}</div>`;
+  app.innerHTML = seg + `<div class="sec-h" style="margin:0 4px 10px"><span class="muted small">바늘 ${ns.length}개 · 세트를 누르면 펼쳐져요</span>${groups.length ? '<button class="link sm" id="ord">세트 편집</button>' : ''}</div>` +
+    (groups.map(([g, l]) => `<details class="ngrp" data-g="${esc(g)}" ${openG.has(g) ? 'open' : ''}><summary><b>${esc(g)}</b><span class="muted small">${[...new Set(l.map(x => x.kind || x.cat))].join(' · ')} · ${l.length}개</span></summary>${l.map(item).join('')}</details>`).join('')
     || '<div class="empty"><b>🪡</b>가지고 있는 바늘을 기록해 보세요.<br>프로젝트 시작 전에 호수 확인할 때 편해요.</div>') +
     '<button class="fab" id="add">＋ 바늘 추가</button>';
-  $$('details.ngrp').forEach(d => d.ontoggle = () => {
-    d.open ? openG.add(d.dataset.g) : openG.delete(d.dataset.g);
-    try { localStorage.setItem('knit-open-needles', JSON.stringify([...openG])); } catch (e) {}
-  });
+  $$('details.ngrp').forEach(d => d.ontoggle = () => { d.open ? openG.add(d.dataset.g) : openG.delete(d.dataset.g); saveOpen(); });
+  // 세트 편집: 순서 바꾸기 + 이름 바꾸기
   if ($('#ord')) $('#ord').onclick = async () => {
-    const list = groups.map(([g]) => g);
+    const list = groups.map(([g]) => ({ from: g, name: g, brand: gmap.get(g).some(n => n.brand === g) }));
     const draw = () => {
-      $('#olist').innerHTML = list.map((g, i) => `<div class="orow"><span>${esc(g)}</span><button data-up="${i}" ${i ? '' : 'disabled'} aria-label="위로">▲</button><button data-dn="${i}" ${i < list.length - 1 ? '' : 'disabled'} aria-label="아래로">▼</button></div>`).join('');
+      $('#olist').innerHTML = list.map((x, i) => `<div class="orow"><span>${esc(x.name)}${x.name !== x.from ? ` <small class="muted">(${esc(x.from)})</small>` : ''}</span>
+        ${x.brand ? `<button data-rn="${i}" aria-label="이름 바꾸기">✏️</button>` : ''}<button data-up="${i}" ${i ? '' : 'disabled'} aria-label="위로">▲</button><button data-dn="${i}" ${i < list.length - 1 ? '' : 'disabled'} aria-label="아래로">▼</button></div>`).join('');
       $$('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [list[i - 1], list[i]] = [list[i], list[i - 1]]; draw(); });
       $$('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [list[i + 1], list[i]] = [list[i], list[i + 1]]; draw(); });
+      $$('[data-rn]').forEach(b => b.onclick = () => {
+        const x = list[+b.dataset.rn];
+        const row = b.closest('.orow');
+        row.innerHTML = `<input value="${esc(x.name)}" style="flex:1"><button class="ok" aria-label="이름 저장">✓</button>`;
+        const inp = $('input', row); inp.focus(); inp.select();
+        const done = () => { const v = inp.value.trim(); if (v) x.name = v; draw(); };
+        $('.ok', row).onclick = done; inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) done(); };
+      });
     };
-    openSheet(`<h3>세트 순서 편집</h3><p class="muted small" style="margin-top:-4px">▲▼로 순서를 바꿔요. 새로 추가한 세트는 맨 아래에 붙어요.</p><div id="olist"></div>
+    openSheet(`<h3>세트 편집</h3><p class="muted small" style="margin-top:-4px">▲▼로 순서를 바꾸고, ✏️로 세트 이름을 바꿔요.</p><div id="olist"></div>
       <div class="sbtns"><span style="flex:1"></span><button class="btn ghost" id="oc">취소</button><button class="btn" id="ok">저장</button></div>`);
     draw();
     $('#oc').onclick = closeSheet;
-    $('#ok').onclick = async () => { await DB.put('meta', { id: 'needleOrder', list }); closeSheet(); toast('순서를 바꿨어요'); rerender(); };
+    $('#ok').onclick = async () => {
+      for (const x of list) if (x.name !== x.from && x.brand) {
+        for (const n of gmap.get(x.from)) if (n.brand === x.from) { n.brand = x.name; await DB.put('needles', n); }
+        if (openG.delete(x.from)) openG.add(x.name);
+      }
+      saveOpen();
+      await DB.put('meta', { id: 'needleOrder', list: list.map(x => x.name) });
+      closeSheet(); toast('세트를 정리했어요'); rerender();
+    };
   };
-  const brands = [...new Set(ns.map(n => n.brand).filter(Boolean))];
-  const fields = isNew => [
-    { k: 'brand', label: '브랜드 · 세트', placeholder: brands.length ? `예: ${brands[0]}` : '예: 치아오구 스틸' },
-    { k: 'kind', label: '종류', type: 'select', options: NEEDLE_KINDS },
-    { k: 'size', label: '호수 / 굵기', placeholder: '예: 4.5mm 또는 6/0호', hint: isNew ? '여러 개를 한 번에 넣으려면 쉼표로 나눠 적어요. 예: 3.5mm, 4mm, 4.5mm' : '' },
-    { k: 'length', label: '길이', placeholder: '예: 80cm' },
-    { k: 'qty', label: '개수', type: 'number' }, { k: 'memo', label: '메모', placeholder: '예: 소재, 특징' }];
+  const brands = groups.map(([g]) => g).filter(g => ns.some(n => n.brand === g));
   const editN = async n => {
-    const isNew = !n; n = n || { id: uid(), kind: '줄바늘', qty: 1, brand: brands[0] || '' };
-    const r = await formSheet(isNew ? '바늘 추가' : '바늘 편집', fields(isNew), n, { del: !isNew, delMsg: '이 바늘을 삭제할까요?' });
+    const r = await needleSheet(n, brands);
     if (!r) return;
     if (r === 'delete') { await DB.del('needles', n.id); return rerender(); }
-    const v = r.values; v.brand = v.brand.trim();
-    const sizes = isNew ? v.size.split(',').map(x => x.trim()).filter(Boolean) : [v.size];
-    if (sizes.length > 1) {
-      for (const sz of sizes) await DB.put('needles', { ...v, id: uid(), size: /^[\d.]+$/.test(sz) && v.kind !== '케이블' ? sz + 'mm' : sz });
-      toast(`바늘 ${sizes.length}개를 넣었어요`);
-    } else { Object.assign(n, v); await DB.put('needles', n); }
-    if (v.brand) { openG.add(v.brand); try { localStorage.setItem('knit-open-needles', JSON.stringify([...openG])); } catch (e) {} }
+    if (n) { Object.assign(n, r[0]); await DB.put('needles', n); }
+    else { for (const x of r) await DB.put('needles', { ...x, id: uid() }); if (r.length > 1) toast(`바늘 ${r.length}개를 넣었어요`); }
+    const b = r[0].brand; if (b) { openG.add(b); saveOpen(); }
     rerender();
   };
   $('#add').onclick = () => editN(null);
   $$('.item').forEach(el => el.onclick = () => editN(ns.find(x => x.id === el.dataset.id)));
 }
 
+/* ---------- 바늘 추가·편집 화면 ---------- */
+const N_SHAPES = { '대바늘': ['조립식바늘', '줄바늘', '장갑바늘'], '코바늘': ['모사용바늘', '레이스바늘'], '케이블': [] };
+const N_ORDER = ['조립식바늘', '줄바늘', '장갑바늘', '케이블', '모사용바늘', '레이스바늘'];
+const KNIT_MM = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10, 12];
+const KNIT_HO = Array.from({ length: 16 }, (_, i) => [i, +(2.1 + 0.3 * i).toFixed(1)]); // 0호 2.1mm … 15호 6.6mm
+const HOOK_HO = [['1/0', 1.8], ['2/0', 2.0], ['3/0', 2.2], ['4/0', 2.5], ['4.5/0', 2.75], ['5/0', 3.0], ['5.5/0', 3.25], ['6/0', 3.5], ['6.5/0', 3.75], ['7/0', 4.0], ['7.5/0', 4.5], ['8/0', 5.0], ['9/0', 5.5], ['10/0', 6.0], ['10.5/0', 6.5]];
+const HOOK_JUMBO = [7, 8, 10, 12, 15];
+const LACE_HO = [[0, 1.75], [2, 1.5], [4, 1.25], [6, 1.0], [8, 0.9], [10, 0.75], [12, 0.6], [14, 0.5]];
+const N_LEN = { '조립식바늘': ['팁 5cm', '팁 8cm', '팁 10cm', '팁 13cm'], '줄바늘': ['23cm', '30cm', '40cm', '60cm', '80cm', '100cm', '120cm', '150cm'], '장갑바늘': ['15cm', '20cm'] };
+// 케이블: 치아오구 트위스트 레드(M/S/L, 케이블 길이) · 랜턴문 코드(픽스드/스위블, 완성 길이) · 그 외
+const CABLES = {
+  chiao: { types: ['M', 'S', 'L'], tname: { M: 'M 미니', S: 'S 스몰', L: 'L 라지' }, len: { M: [13, 15, 20, 35, 55, 75, 93], S: [20, 35, 55, 75, 93, 125], L: [20, 35, 55, 75, 93, 125] }, note: '케이블만의 길이예요 (팁 제외)' },
+  lantern: { types: ['픽스드', '스위블'], len: [40, 50, 60, 80, 100, 120, 150], note: '바늘을 끼운 완성 길이예요' },
+  other: { types: [], len: [40, 50, 60, 80, 100, 120, 150], note: '바늘을 끼운 완성 길이예요' },
+};
+const cableKind = b => /치아오구|chiao/i.test(b || '') ? 'chiao' : /랜턴문|lantern/i.test(b || '') ? 'lantern' : 'other';
+const fmtN = x => String(+x);
+function sizeOptions(st) {
+  if (st.cat === '대바늘') return st.unit === '호'
+    ? KNIT_HO.map(([h, mm]) => ({ label: `${h}호`, size: `${h}호 (${mm}mm)`, mm }))
+    : KNIT_MM.map(mm => ({ label: `${fmtN(mm)}mm`, size: `${fmtN(mm)}mm`, mm }));
+  if (st.cat === '코바늘') {
+    if (st.kind === '레이스바늘') return st.unit === '호'
+      ? LACE_HO.map(([h, mm]) => ({ label: `${h}호`, size: `${h}호 (${mm}mm)`, mm }))
+      : LACE_HO.map(([, mm]) => ({ label: `${fmtN(mm)}mm`, size: `${fmtN(mm)}mm`, mm })).sort((a, b) => a.mm - b.mm);
+    return st.unit === '호'
+      ? [...HOOK_HO.map(([h, mm]) => ({ label: h, size: `${h}호 (${mm}mm)`, mm })), ...HOOK_JUMBO.map(mm => ({ label: `점보 ${mm}mm`, size: `점보 ${mm}mm`, mm }))]
+      : [...HOOK_HO.map(([, mm]) => mm), ...HOOK_JUMBO].map(mm => ({ label: `${fmtN(mm)}mm`, size: `${fmtN(mm)}mm`, mm }));
+  }
+  const c = CABLES[cableKind(st.brand)];
+  const lens = Array.isArray(c.len) ? c.len : (c.len[st.ctype] || c.len.S);
+  return lens.map(l => ({ label: `${l}cm`, size: `${st.ctype ? st.ctype + ' · ' : ''}${l}cm`, mm: l }));
+}
+function needleSheet(n, brands) {
+  return new Promise(res => {
+    const isNew = !n;
+    const st = n ? {
+      cat: n.cat || '대바늘', kind: n.kind || '', brand: n.brand || '', ctype: n.ctype || '', length: n.length || '', qty: n.qty || 1, memo: n.memo || '',
+      unit: /호/.test(n.size || '') ? '호' : 'mm', sel: new Set(), custom: '',
+    } : { cat: '대바늘', kind: '', brand: brands[0] || '', ctype: '', length: '', qty: 1, memo: '', unit: 'mm', sel: new Set(), custom: '' };
+    if (n) {
+      const norm = x => String(x || '').replace(/(\d)\.0(?=\s*mm|\s*cm|\))/g, '$1').replace(/\s+/g, '');
+      const hit = sizeOptions(st).find(o => norm(o.size) === norm(n.size));
+      if (hit) st.sel.add(hit.size); else st.custom = n.size || '';
+    }
+    const chips = (items, on, attr) => `<div class="wchips">${items.map(([v, t]) => `<button type="button" class="chip ${on(v) ? 'on' : ''}" data-${attr}="${esc(v)}">${esc(t)}</button>`).join('')}</div>`;
+    const draw = () => {
+      const opts = sizeOptions(st), shapes = N_SHAPES[st.cat], cab = CABLES[cableKind(st.brand)];
+      const lens = N_LEN[st.kind] || [];
+      $('#nsb').innerHTML = `
+        <div class="lbl">종류</div>${chips(['대바늘', '코바늘', '케이블'].map(x => [x, x]), v => v === st.cat, 'cat')}
+        <div class="lbl">이름 (브랜드 · 세트)</div>
+        <input id="nbr" value="${esc(st.brand)}" placeholder="예: 치아오구 스테인리스" autocomplete="off">
+        ${brands.length ? `<div class="wchips sm">${brands.map(b => `<button type="button" class="chip ${b === st.brand ? 'on' : ''}" data-br="${esc(b)}">${esc(b)}</button>`).join('')}</div>` : ''}
+        ${shapes.length ? `<div class="lbl">모양</div>${chips(shapes.map(x => [x, x]), v => v === st.kind, 'kd')}` : ''}
+        ${st.cat === '케이블' && cab.types.length ? `<div class="lbl">${cableKind(st.brand) === 'chiao' ? '규격' : '종류'}</div>${chips(cab.types.map(x => [x, cab.tname ? cab.tname[x] : x]), v => v === st.ctype, 'ct')}` : ''}
+        <div class="lbl rowl"><span>${st.cat === '케이블' ? '길이' : '호수 · 굵기'}${isNew ? ' <small class="muted">여러 개 골라도 돼요</small>' : ''}</span>
+          ${st.cat !== '케이블' ? `<span class="useg">${['mm', '호'].map(u => `<button type="button" class="${st.unit === u ? 'on' : ''}" data-un="${u}">${u}</button>`).join('')}</span>` : ''}</div>
+        ${st.cat === '케이블' ? `<p class="muted small" style="margin:-2px 0 6px">${cab.note}</p>` : ''}
+        ${chips(opts.map(o => [o.size, o.label]), v => st.sel.has(v), 'sz')}
+        <input id="ncu" value="${esc(st.custom)}" placeholder="직접 입력 ${isNew ? '(쉼표로 여러 개) ' : ''}예: ${st.cat === '케이블' ? '70cm' : '4.25mm'}" autocomplete="off" style="margin-top:8px">
+        ${lens.length ? `<div class="lbl">길이</div>${chips(lens.map(x => [x, x]), v => v === st.length, 'ln')}
+          <input id="nln" value="${esc(lens.includes(st.length) ? '' : st.length)}" placeholder="직접 입력 예: 35cm" autocomplete="off" style="margin-top:8px">` : ''}
+        <div class="g2" style="margin-top:12px"><label class="fld"><span>개수</span><div class="stp"><button type="button" id="qm">−</button><span id="qv">${st.qty}</span><button type="button" id="qp">＋</button></div></label>
+        <label class="fld"><span>메모</span><input id="nmm" value="${esc(st.memo)}" placeholder="예: 소재, 특징" autocomplete="off"></label></div>`;
+      const keep = () => { st.brand = $('#nbr').value.trim(); st.custom = $('#ncu').value; st.memo = $('#nmm').value; if ($('#nln')) { const v = $('#nln').value.trim(); if (v) st.length = v; } };
+      $$('[data-cat]').forEach(b => b.onclick = () => { keep(); if (st.cat !== b.dataset.cat) { st.cat = b.dataset.cat; st.kind = ''; st.ctype = ''; st.sel.clear(); st.length = ''; st.unit = st.cat === '코바늘' ? '호' : 'mm'; } draw(); });
+      $$('[data-br]').forEach(b => b.onclick = () => { keep(); st.brand = b.dataset.br; if (st.cat === '케이블') { st.ctype = ''; st.sel.clear(); } draw(); });
+      $$('[data-kd]').forEach(b => b.onclick = () => { keep(); if (st.kind !== b.dataset.kd) { if (st.cat === '코바늘') st.sel.clear(); st.kind = b.dataset.kd; if (!(N_LEN[st.kind] || []).includes(st.length)) st.length = ''; } draw(); });
+      $$('[data-ct]').forEach(b => b.onclick = () => { keep(); st.ctype = st.ctype === b.dataset.ct ? '' : b.dataset.ct; st.sel.clear(); draw(); });
+      $$('[data-un]').forEach(b => b.onclick = () => { keep(); if (st.unit !== b.dataset.un) { st.unit = b.dataset.un; st.sel.clear(); } draw(); });
+      $$('[data-sz]').forEach(b => b.onclick = () => {
+        keep(); const v = b.dataset.sz;
+        if (st.sel.has(v)) st.sel.delete(v); else { if (!isNew) st.sel.clear(); st.sel.add(v); if (!isNew) st.custom = ''; }
+        draw();
+      });
+      $$('[data-ln]').forEach(b => b.onclick = () => { keep(); st.length = st.length === b.dataset.ln ? '' : b.dataset.ln; if ($('#nln')) $('#nln').value = ''; draw(); });
+      $('#nbr').onchange = () => { const before = cableKind(st.brand); keep(); if (st.cat === '케이블' && cableKind(st.brand) !== before) { st.ctype = ''; st.sel.clear(); draw(); } };
+      if ($('#nln')) $('#nln').oninput = e => { if (e.target.value.trim()) { st.length = e.target.value.trim(); $$('[data-ln]').forEach(x => x.classList.remove('on')); } };
+      $('#qm').onclick = () => { st.qty = Math.max(1, st.qty - 1); $('#qv').textContent = st.qty; };
+      $('#qp').onclick = () => { st.qty++; $('#qv').textContent = st.qty; };
+    };
+    openSheet(`<h3>${isNew ? '바늘 추가' : '바늘 편집'}</h3><div id="nsb"></div>
+      <div class="sbtns" style="margin-top:14px">${isNew ? '' : '<button type="button" class="danger-t" id="ndel">삭제</button>'}<span style="flex:1"></span><button class="btn ghost" id="nc">취소</button><button class="btn" id="nok">저장</button></div>`, () => res(null));
+    draw();
+    $('#nc').onclick = () => { closeSheet(); res(null); };
+    if ($('#ndel')) $('#ndel').onclick = () => { if (confirm('이 바늘을 삭제할까요?')) { closeSheet(); res('delete'); } };
+    $('#nok').onclick = () => {
+      st.brand = $('#nbr').value.trim(); st.memo = $('#nmm').value.trim(); st.custom = $('#ncu').value;
+      if ($('#nln') && $('#nln').value.trim()) st.length = $('#nln').value.trim();
+      if (N_SHAPES[st.cat].length && !st.kind) return toast('모양을 골라 주세요');
+      const opts = sizeOptions(st);
+      const unitOf = st.cat === '케이블' ? 'cm' : 'mm';
+      const customs = st.custom.split(',').map(x => x.trim()).filter(Boolean).map(x => /^[\d.]+$/.test(x) ? `${st.cat === '케이블' && st.ctype ? st.ctype + ' · ' : ''}${fmtN(x)}${unitOf}` : x);
+      const sizes = [...st.sel, ...customs];
+      if (!sizes.length) return toast(st.cat === '케이블' ? '길이를 골라 주세요' : '호수나 굵기를 골라 주세요');
+      if (!isNew && sizes.length > 1) return toast('편집할 때는 하나만 골라 주세요');
+      const out = sizes.map(size => {
+        const o = opts.find(x => x.size === size);
+        const x = { cat: st.cat, kind: st.cat === '케이블' ? '케이블' : st.kind, brand: st.brand, ctype: st.cat === '케이블' ? st.ctype : '', size, length: st.cat === '대바늘' ? st.length : '', qty: st.qty, memo: st.memo };
+        x.mm = o ? o.mm : sizeMM(x);
+        return x;
+      });
+      closeSheet(); res(out);
+    };
+  });
+}
+
 // 처음 한 번만: 가지고 있는 바늘 세트를 재고에 넣어 둠
 const NEEDLE_SEED = [
-  ...['1.5', '1.75', '2.0', '2.25', '2.5', '2.75', '3.0', '3.25', '3.5', '3.75', '4.0', '4.5', '5.0', '5.5']
-    .map(mm => ({ brand: '치아오구 스틸', kind: '교체형 팁', size: mm + 'mm', length: '', memo: '' })),
-  ...[['3.0', '2.5'], ['3.25', '3'], ['3.5', '4'], ['3.75', '5'], ['4.0', '6'], ['4.5', '7'], ['5.0', '8'], ['5.5', '9'], ['6.0', '10'], ['8.0', '11']]
-    .map(([mm, us]) => ({ brand: '랜턴문 에어룸', kind: '교체형 팁', size: `${mm}mm (US ${us})`, length: '팁 13cm', memo: '에보니' })),
-  ...['60cm', '80cm', '100cm'].map(l => ({ brand: '랜턴문 에어룸', kind: '케이블', size: l, length: '', qty: 2, memo: '스위블·고정 각 1개' })),
-  ...['3.5', '4.0', '4.5', '5.0', '5.5', '6.0', '7.0', '8.0', '9.0', '10.0', '12.0']
-    .map(mm => ({ brand: '니트프로 진저 스페셜', kind: '교체형 팁', size: mm + 'mm', length: '팁 10cm', memo: '' })),
-  ...['40cm', '50cm'].map(l => ({ brand: '니트프로 진저 스페셜', kind: '케이블', size: l, length: '', qty: 2, memo: '완성 길이 기준' })),
-  ...[['2/0', '2.0'], ['3/0', '2.2'], ['4/0', '2.5'], ['5/0', '3.0'], ['6/0', '3.5'], ['7/0', '4.0'], ['7.5/0', '4.5'], ['8/0', '5.0'], ['9/0', '5.5'], ['10/0', '6.0']]
-    .map(([ho, mm]) => ({ brand: '튤립', kind: '코바늘', size: `${ho}호 (${mm}mm)`, length: '', memo: '' })),
+  ...['1.5', '1.75', '2', '2.25', '2.5', '2.75', '3', '3.25', '3.5', '3.75', '4', '4.5', '5', '5.5']
+    .map(mm => ({ brand: '치아오구 스틸', cat: '대바늘', kind: '조립식바늘', size: mm + 'mm', mm: +mm, length: '', memo: '' })),
+  ...[['3', '2.5'], ['3.25', '3'], ['3.5', '4'], ['3.75', '5'], ['4', '6'], ['4.5', '7'], ['5', '8'], ['5.5', '9'], ['6', '10'], ['8', '11']]
+    .map(([mm, us]) => ({ brand: '랜턴문 에어룸', cat: '대바늘', kind: '조립식바늘', size: `${mm}mm (US ${us})`, mm: +mm, length: '팁 13cm', memo: '에보니' })),
+  ...[60, 80, 100].map(l => ({ brand: '랜턴문 에어룸', cat: '케이블', kind: '케이블', size: `${l}cm`, mm: l, length: '', qty: 2, memo: '스위블·픽스드 각 1개' })),
+  ...['3.5', '4', '4.5', '5', '5.5', '6', '7', '8', '9', '10', '12']
+    .map(mm => ({ brand: '니트프로 진저 스페셜', cat: '대바늘', kind: '조립식바늘', size: mm + 'mm', mm: +mm, length: '팁 10cm', memo: '' })),
+  ...[40, 50].map(l => ({ brand: '니트프로 진저 스페셜', cat: '케이블', kind: '케이블', size: `${l}cm`, mm: l, length: '', qty: 2, memo: '완성 길이 기준' })),
+  ...HOOK_HO.filter(([h]) => !/\.5\//.test(h) && h !== '1/0')
+    .map(([h, mm]) => ({ brand: '튤립', cat: '코바늘', kind: '모사용바늘', size: `${h}호 (${mm}mm)`, mm, length: '', memo: '' })),
 ];
 async function seedNeedles() {
   if (!(await DB.get('meta', 'needleFix1'))) {
@@ -1664,6 +1792,19 @@ async function seedNeedles() {
         await DB.put('needles', n);
       }
     await DB.put('meta', { id: 'needleFix1', at: Date.now() });
+  }
+  // v0.6: 종류(대바늘/코바늘/케이블) + 모양으로 정리
+  if (!(await DB.get('meta', 'needleFix2'))) {
+    const map = { '교체형 팁': ['대바늘', '조립식바늘'], '줄바늘': ['대바늘', '줄바늘'], '양면바늘': ['대바늘', '장갑바늘'], '대바늘': ['대바늘', ''], '기타': ['대바늘', ''], '케이블': ['케이블', '케이블'] };
+    for (const n of await DB.all('needles')) {
+      if (n.cat) continue;
+      if (n.kind === '코바늘') { n.cat = '코바늘'; n.kind = sizeMM(n) < 1.8 ? '레이스바늘' : '모사용바늘'; }
+      else { const [c, k] = map[n.kind] || ['대바늘', '']; n.cat = c; n.kind = k; }
+      n.mm = sizeMM(n);
+      if (n.cat === '케이블' && n.memo === '스위블·고정 각 1개') n.memo = '스위블·픽스드 각 1개';
+      await DB.put('needles', n);
+    }
+    await DB.put('meta', { id: 'needleFix2', at: Date.now() });
   }
   if (await DB.get('meta', 'needleSeed')) return;
   for (const n of NEEDLE_SEED) await DB.put('needles', { qty: 1, ...n, id: uid() });
@@ -1814,7 +1955,8 @@ async function viewSettings() {
   <section class="card"><h2>🧹 저장 공간 정리</h2><div id="stor"><p class="muted small">계산하는 중…</p></div></section>
   <section class="card"><h2>🎯 하루 목표</h2>
     <p class="muted small" style="margin-top:0">달력의 분홍 막대가 이 시간을 채우면 꽉 차요.</p>
-    <div class="stp"><button id="gm">−</button><span>${fmtHM(st.goalMin * 60000)}</span><button id="gp">＋</button></div></section>
+    <div class="stp"><button id="gm">−</button><button id="gset" class="gset">${fmtHM(st.goalMin * 60000)}</button><button id="gp">＋</button></div>
+    <p class="muted small" style="margin:6px 0 0">가운데 시간을 누르면 직접 적을 수 있어요.</p></section>
   <section class="card"><h2>📱 저장 상태</h2>
     <div class="kv"><span>실행 방식</span><span>${standalone ? '홈 화면 앱 ✅' : '브라우저 ⚠️'}</span></div>
     <div class="kv"><span>데이터</span><span>프로젝트 ${ps.length} · 실 ${ys.length} · 바늘 ${ns.length}</span></div>
@@ -1829,6 +1971,14 @@ async function viewSettings() {
   fillStorage();
   const g = async d => { st.goalMin = Math.max(15, Math.min(600, st.goalMin + d)); await DB.put('meta', { id: 'settings', ...st }); rerender(); };
   $('#gm').onclick = () => g(-15); $('#gp').onclick = () => g(15);
+  $('#gset').onclick = async () => {
+    const r = await formSheet('하루 목표 시간', [{ k: 'h', label: '시간', type: 'number' }, { k: 'm', label: '분', type: 'number' }],
+      { h: Math.floor(st.goalMin / 60), m: st.goalMin % 60 }, { desc: '예: 1시간 30분이면 시간에 1, 분에 30' });
+    if (!r) return;
+    const t = Math.round((+r.values.h || 0) * 60 + (+r.values.m || 0));
+    if (t < 5 || t > 1440) return toast('5분에서 24시간 사이로 적어 주세요');
+    st.goalMin = t; await DB.put('meta', { id: 'settings', ...st }); rerender();
+  };
 }
 
 /* ================= 저장 공간 정리 ================= */
