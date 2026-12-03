@@ -301,7 +301,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <div id="toast"></div>
 <script>
 'use strict';
-const VERSION = '0.4.10';
+const VERSION = '0.4.11';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -361,7 +361,7 @@ const DB = {
   },
 };
 const saveP = p => { p.updatedAt = Date.now(); return DB.put('projects', p); };
-const getSettings = async () => Object.assign({ goalMin: 60 }, await DB.get('meta', 'settings'));
+const getSettings = async () => Object.assign({ goalMin: 60, backupName: 'fixed' }, await DB.get('meta', 'settings'));
 
 const urlCache = {};
 async function fileURL(id) {
@@ -1656,8 +1656,9 @@ async function exportBackup() {
   out.settings = await DB.get('meta', 'settings') || null;
   out.files = [];
   for (const f of await DB.all('files')) out.files.push({ id: f.id, type: f.type, name: f.name, createdAt: f.createdAt, data: await bufToB64(f.data) });
-  const now = new Date();
-  const file = new File([JSON.stringify(out)], `뜨개노트-백업-${today()}-${pad(now.getHours())}${pad(now.getMinutes())}.json`, { type: 'application/json' });
+  const now = new Date(), st = await getSettings();
+  const fname = st.backupName === 'dated' ? `뜨개노트-백업-${today()}-${pad(now.getHours())}${pad(now.getMinutes())}.json` : '뜨개노트-백업.json';
+  const file = new File([JSON.stringify(out)], fname, { type: 'application/json' });
   if (!await shareOrDownload(file)) return toast('백업을 취소했어요');
   await DB.put('meta', { id: 'backup', at: Date.now() });
   toast('백업 파일을 만들었어요'); rerender();
@@ -1688,6 +1689,11 @@ async function viewSettings() {
   app.innerHTML = `
   <section class="card"><h2>💾 백업하기</h2>
     <p class="muted small" style="margin-top:0">프로젝트·시간 기록·노트·도안·사진·재고를 파일 하나로 저장해요. 공유 창에서 <b>"파일에 저장" → iCloud Drive</b>를 고르면 폰을 바꿔도 복원할 수 있어요.</p>
+    <div class="lbl" style="margin:4px 0 6px">백업 파일 이름</div>
+    <div class="seg" id="bkn"><a href="javascript:void 0" data-bn="fixed" class="${st.backupName !== 'dated' ? 'on' : ''}">항상 같은 이름</a><a href="javascript:void 0" data-bn="dated" class="${st.backupName === 'dated' ? 'on' : ''}">날짜·시간 붙이기</a></div>
+    <p class="muted small" style="margin:-4px 0 12px">${st.backupName === 'dated'
+      ? '"뜨개노트-백업-2026-12-03-1452.json"처럼 저장돼서 백업이 여러 개 쌓여요.'
+      : '"뜨개노트-백업.json"으로 저장돼요. 같은 폴더에 저장할 때 아이폰이 물어보면 <b>"대치"</b>를 누르면 이전 백업이 새 백업으로 바뀌어요.'}</p>
     <button class="btn block" id="exp">백업 파일 만들기</button>
     <p class="small muted center" style="margin:10px 0 0">마지막 백업: ${meta ? new Date(meta.at).toLocaleString('ko-KR') : '없음'}</p></section>
   <section class="card"><h2>📥 복원하기</h2>
@@ -1708,6 +1714,7 @@ async function viewSettings() {
   </section>
   <p class="center small muted">뜨개노트 v${VERSION} · 모든 데이터는 이 폰에만 저장돼요<br>폰트: 배달의민족 주아체, 고운바탕 (OFL)</p>`;
   $('#exp').onclick = exportBackup;
+  $$('[data-bn]').forEach(a => a.onclick = async e => { e.preventDefault(); st.backupName = a.dataset.bn; await DB.put('meta', { id: 'settings', ...st }); rerender(); });
   $('#ufi').onchange = e => { const f = e.target.files[0]; if (f) loadUserFont(f); e.target.value = ''; };
   if ($('#ufd')) $('#ufd').onclick = async () => { await DB.del('meta', 'userfont'); await applyUserFont(); toast('기본 글꼴로 돌렸어요'); rerender(); };
   $('#imp').onchange = e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ''; };
