@@ -541,7 +541,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <script>
 try { if (localStorage.getItem('knit-basefont') === 'jua') document.documentElement.style.setProperty('--font', `'Jua', -apple-system, "Apple SD Gothic Neo", sans-serif`); } catch (e) {}
 'use strict';
-const VERSION = '0.9.5';
+const VERSION = '0.9.6';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -2900,7 +2900,8 @@ function download(file) {
 }
 async function shareOrDownload(file, hint) {
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: file.name }); return true; }
+    // 제목(title)을 같이 넘기면 아이폰이 "파일에 저장"할 때 텍스트 파일을 하나 더 만들어서, 파일만 넘겨요
+    try { await navigator.share({ files: [file] }); return true; }
     catch (e) { if (e.name === 'AbortError') return false; }
   }
   download(file); if (hint) toast(hint); return true;
