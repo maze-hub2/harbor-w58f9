@@ -1,6 +1,6 @@
 // 뜨개노트 서비스 워커: 앱 파일을 폰에 저장해 두고 인터넷 없이도 열리게 해요.
 // 앱을 업데이트할 때는 아래 버전 숫자를 올려 주세요.
-const CACHE = 'knit-notes-v0.9.0';
+const CACHE = 'knit-notes-v0.9.2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './NanumDaSiSiJagHae.ttf', './pdfjs.min.js', './pdfjs.worker.min.js', './jua.woff2', './gowun-batang.woff2'];
 
 self.addEventListener('install', e => {
@@ -10,7 +10,8 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      // 같은 주소(github.io)에 있는 다른 앱의 저장 파일은 건드리지 않고, 이 앱의 예전 버전만 지워요
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('knit-notes-v') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

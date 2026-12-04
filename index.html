@@ -514,6 +514,10 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 .rcph{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;border-radius:14px;overflow:hidden;aspect-ratio:1;margin-bottom:4px}
 .rcph img{width:100%;height:100%;object-fit:cover;display:block}
 .rcph span{display:flex;align-items:center;justify-content:center;font-size:40px;opacity:.8}
+.ncols{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.ncols button{border:2px solid transparent;background:var(--chip);border-radius:14px;padding:6px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:13px;color:var(--ink)}
+.ncols i{width:30px;height:30px;border-radius:50%;background:var(--p);box-shadow:inset 0 0 0 7px var(--p),inset 0 0 0 30px var(--a);border:1.5px solid rgba(0,0,0,.08)}
+.ncols button.on{border-color:var(--accent);background:var(--soft2)}
 </style>
 </head>
 <body>
@@ -530,7 +534,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <script>
 try { if (localStorage.getItem('knit-basefont') === 'jua') document.documentElement.style.setProperty('--font', `'Jua', -apple-system, "Apple SD Gothic Neo", sans-serif`); } catch (e) {}
 'use strict';
-const VERSION = '0.9.0';
+const VERSION = '0.9.2';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -2115,7 +2119,21 @@ function autoKind(...texts) {
   const t = texts.filter(Boolean).join(' ').toLowerCase();
   return (KINDS.find(k => k.kw.some(w => t.includes(w))) || { id: 'yarn' }).id;
 }
-const NC = { ink: '#463f5c', mut: '#9891ab', acc: '#7f69c2', soft: '#c9bbe9', fill: '#ebe4fa', paper: '#eeebf5', brown: '#8f7a8a' };
+// 노트 색: 만들 때 8가지 중 하나가 랜덤으로 골라지고, "그림 · 메모 · 색 바꾸기"에서 바꿀 수 있어요.
+// 그림은 코드로 그리는 거라 색을 늘려도 용량은 그대로예요.
+const NOTE_THEMES = {
+  purple: { name: '보라', paper: '#eeebf5', ink: '#463f5c', mut: '#9891ab', acc: '#7f69c2', soft: '#c9bbe9', fill: '#ebe4fa', brown: '#8f7a8a', rgb: '127,105,194', empty: '#e2dcee', dot: 'rgba(120,100,170,.11)', grain: '90,70,130', hookA: '#b9a6e8', hookB: '#d7ccf3' },
+  beige: { name: '베이지', paper: '#f4eee4', ink: '#4a3f35', mut: '#a09280', acc: '#b08a5e', soft: '#e0cdb2', fill: '#f2e6d3', brown: '#8c7460', rgb: '176,138,94', empty: '#e9dfcf', dot: 'rgba(150,120,80,.12)', grain: '110,85,60', hookA: '#d9bf99', hookB: '#ecdcc3' },
+  pink: { name: '핑크', paper: '#f9eef1', ink: '#5a3f4a', mut: '#ad8f9b', acc: '#d9728f', soft: '#f0c3d0', fill: '#fbe3ea', brown: '#9a7480', rgb: '217,114,143', empty: '#f1dde3', dot: 'rgba(200,110,140,.11)', grain: '140,80,100', hookA: '#eea9bc', hookB: '#f6cfd9' },
+  black: { name: '블랙', paper: '#25232c', ink: '#f1edf7', mut: '#a7a2b6', acc: '#c9b6ff', soft: '#7a7190', fill: '#3b3648', brown: '#b9a8c0', rgb: '201,182,255', empty: '#36313f', dot: 'rgba(255,255,255,.07)', grain: '255,255,255', hookA: '#8e7fc0', hookB: '#b3a6e0' },
+  red: { name: '레드', paper: '#f8ecea', ink: '#4d2f2f', mut: '#a8847f', acc: '#c8444f', soft: '#eab3b2', fill: '#f7dcda', brown: '#8c6560', rgb: '200,68,79', empty: '#efdad7', dot: 'rgba(180,70,70,.10)', grain: '120,60,60', hookA: '#e58d93', hookB: '#f2c1c2' },
+  yellow: { name: '노랑', paper: '#faf5e2', ink: '#4d4330', mut: '#a89c78', acc: '#d9a521', soft: '#f0dc9a', fill: '#fbf0c8', brown: '#8f7a55', rgb: '217,165,33', empty: '#f0e8cc', dot: 'rgba(180,140,40,.12)', grain: '120,100,40', hookA: '#efcf6c', hookB: '#f7e3a3' },
+  blue: { name: '블루', paper: '#ebf0f8', ink: '#2f3d55', mut: '#8a98b0', acc: '#4f7cc4', soft: '#b5c9ea', fill: '#dfe8f7', brown: '#6f7f99', rgb: '79,124,196', empty: '#dbe3f0', dot: 'rgba(70,110,180,.11)', grain: '50,80,130', hookA: '#93b0e3', hookB: '#c5d5f2' },
+  mint: { name: '민트', paper: '#e9f5f1', ink: '#2f4a43', mut: '#86a59c', acc: '#3fa58c', soft: '#ade0d1', fill: '#daf2ea', brown: '#6d8f85', rgb: '63,165,140', empty: '#d7ebe4', dot: 'rgba(60,150,120,.11)', grain: '40,110,90', hookA: '#82cdb8', hookB: '#c0e8dc' },
+};
+const NC = { ...NOTE_THEMES.purple };
+const setNoteTheme = id => Object.assign(NC, NOTE_THEMES[id] || NOTE_THEMES.purple);
+const randomTheme = (avoid) => { const ks = Object.keys(NOTE_THEMES).filter(k => k !== avoid); return ks[Math.floor(Math.random() * ks.length)]; };
 // 작품 그림: 연보라 바탕 + 보라 테두리 + 뜨개 무늬 (300×300 기준)
 function drawKind(ctx, id, cx, cy, size) {
   const S = size / 300;
@@ -2212,8 +2230,8 @@ function drawKind(ctx, id, cx, cy, size) {
       line([[150, 0], [286, 0]], '#fff', 15);
       line([[150, 0], [284, 0]], '#8f86a3', 9); line([[150, 0], [282, 0]], '#e6e1ee', 4);
       ctx.beginPath(); ctx.moveTo(284, 1); ctx.quadraticCurveTo(292, -8, 279, -9); ctx.strokeStyle = '#8f86a3'; ctx.lineWidth = 5; ctx.stroke();
-      ctx.beginPath(); ctx.roundRect(0, -14, 156, 28, 14); ctx.fillStyle = '#b9a6e8'; ctx.fill(); ctx.strokeStyle = NC.acc; ctx.lineWidth = 5; ctx.stroke();
-      ctx.beginPath(); ctx.roundRect(70, -10, 44, 20, 8); ctx.fillStyle = '#d7ccf3'; ctx.fill();
+      ctx.beginPath(); ctx.roundRect(0, -14, 156, 28, 14); ctx.fillStyle = NC.hookA; ctx.fill(); ctx.strokeStyle = NC.acc; ctx.lineWidth = 5; ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(70, -10, 44, 20, 8); ctx.fillStyle = NC.hookB; ctx.fill();
       ctx.restore();
     }
   }
@@ -2228,26 +2246,28 @@ const MEMO_MAX = 22;
 function noteSheet(title, def) {
   return new Promise(res => {
     openSheet(`<h3>${esc(title)}</h3>
+      <div class="lbl">노트 색</div><div class="ncols" id="ncols">${Object.entries(NOTE_THEMES).map(([k, t]) => `<button data-t="${k}" class="${k === def.theme ? 'on' : ''}" style="--p:${t.paper};--a:${t.acc}" aria-label="${t.name}"><i></i><span>${t.name}</span></button>`).join('')}</div>
       <div class="lbl">그림</div><div class="kinds" id="kinds">${KINDS.map(k => `<button data-k="${k.id}" class="${k.id === def.kind ? 'on' : ''}"><span>${k.name}</span></button>`).join('')}</div>
       <p class="muted small" style="margin:2px 0 12px">${esc(def.hint || '')}</p>
       <label class="fld"><span>한 줄 메모 <em id="mc" style="font-style:normal">${(def.memo || '').length}/${MEMO_MAX}</em></span><input id="nm1" maxlength="${MEMO_MAX}" value="${esc(def.memo || '')}" placeholder="예: 매일 조금씩 자라는 게 좋았어"></label>
       <div class="sbtns"><span style="flex:1"></span><button class="btn ghost" id="nc">취소</button><button class="btn" id="nk">${def.ok || '노트 만들기'}</button></div>`, () => res(null));
-    let kind = def.kind;
-    $$('#kinds button').forEach(b => {
-      b.prepend(kindThumb(b.dataset.k));
-      b.onclick = () => { kind = b.dataset.k; $$('#kinds button').forEach(x => x.classList.toggle('on', x === b)); };
-    });
+    let kind = def.kind, theme = def.theme;
+    const thumbs = () => { setNoteTheme(theme); $$('#kinds button').forEach(b => { const old = b.querySelector('canvas'); if (old) old.remove(); b.prepend(kindThumb(b.dataset.k)); }); };
+    $$('#kinds button').forEach(b => b.onclick = () => { kind = b.dataset.k; $$('#kinds button').forEach(x => x.classList.toggle('on', x === b)); });
+    $$('#ncols button').forEach(b => b.onclick = () => { theme = b.dataset.t; $$('#ncols button').forEach(x => x.classList.toggle('on', x === b)); thumbs(); });
+    thumbs();
     $('#nm1').oninput = e => $('#mc').textContent = `${e.target.value.length}/${MEMO_MAX}`;
     $('#nc').onclick = () => { closeSheet(); res(null); };
-    $('#nk').onclick = () => { const memo = $('#nm1').value.trim(); closeSheet(); res({ kind, memo }); };
+    $('#nk').onclick = () => { const memo = $('#nm1').value.trim(); closeSheet(); res({ kind, memo, theme }); };
   });
 }
 async function createNote(p) {
   const pat = p.patternName || p.patterns.map(x => x.name).join(' ');
   const kind = autoKind(pat, p.name);
-  const r = await noteSheet('최종 노트 만들기', { kind, hint: `지금까지의 기록으로 인스타용 정사각형 노트를 만들어요. 그림은 ${pat ? `도안 이름 "${pat}"` : '프로젝트 이름'}에 맞춰 골라 뒀어요.` });
+  const last = (await DB.all('notes')).sort((a, b) => b.createdAt - a.createdAt)[0];
+  const r = await noteSheet('최종 노트 만들기', { kind, theme: randomTheme(last && last.theme), hint: `지금까지의 기록으로 인스타용 정사각형 노트를 만들어요. 그림은 ${pat ? `도안 이름 "${pat}"` : '프로젝트 이름'}에 맞춰 골라 뒀어요.` });
   if (!r) return;
-  const n = { id: uid(), projectId: p.id, createdAt: Date.now(), kind: r.kind, memo: r.memo, snap: await buildSnap(p) };
+  const n = { id: uid(), projectId: p.id, createdAt: Date.now(), kind: r.kind, memo: r.memo, theme: r.theme, snap: await buildSnap(p) };
   await DB.put('notes', n);
   location.hash = '#/note/' + n.id;
 }
@@ -2317,7 +2337,7 @@ async function viewNote(id) {
   setHeader('최종 노트', '#/project/' + n.projectId, '<button class="hic" id="nmenu" aria-label="메뉴">⋯</button>');
   app.innerHTML = `<p class="muted center" id="ld">노트 그리는 중…</p><img class="noteimg" id="ni" alt="최종 노트" hidden>
     <button class="btn block" id="nimg">🖼 이미지로 저장</button>
-    <button class="btn ghost block" id="nedit" style="margin-top:8px">그림 · 메모 바꾸기</button>
+    <button class="btn ghost block" id="nedit" style="margin-top:8px">색 · 그림 · 메모 바꾸기</button>
     <p class="muted small center">${dotDate(dateKey(n.createdAt))}까지의 기록으로 만든 노트예요. 최신 내용이 필요하면 프로젝트에서 새로 만들어 주세요.</p>`;
   let blob;
   try {
@@ -2330,8 +2350,8 @@ async function viewNote(id) {
     await shareOrDownload(file, '사진 앱에 저장하려면 공유 창에서 "이미지 저장"을 누르세요');
   };
   $('#nedit').onclick = async () => {
-    const r = await noteSheet('그림 · 메모 바꾸기', { kind: n.kind, memo: n.memo, ok: '저장' });
-    if (r) { n.kind = r.kind; n.memo = r.memo; await DB.put('notes', n); rerender(); }
+    const r = await noteSheet('색 · 그림 · 메모 바꾸기', { kind: n.kind, memo: n.memo, theme: n.theme || 'purple', ok: '저장' });
+    if (r) { n.kind = r.kind; n.memo = r.memo; n.theme = r.theme; await DB.put('notes', n); rerender(); }
   };
   $('#nmenu').onclick = async () => {
     const i = await choose('최종 노트', ['노트 삭제'], { red: [0] });
@@ -2340,6 +2360,7 @@ async function viewNote(id) {
 }
 // 인스타용 정사각형 (1080×1080)
 async function noteImage(n) {
+  setNoteTheme(n.theme);
   const s = n.snap, W = 1080, CX = W / 2, IW = 860;
   try { await Promise.all([document.fonts.load('40px Jua'), document.fonts.load('40px "Gowun Batang"')]); } catch (e) {}
   const FAM = { j: 'Jua, "Apple SD Gothic Neo", sans-serif', s: '"Gowun Batang", AppleMyungjo, serif' };
@@ -2380,7 +2401,7 @@ async function noteImage(n) {
       const gw = cols * cell + (cols - 1) * gap, x0 = CX - gw / 2;
       if (draw) days.forEach((k, i) => {
         const ms = msBy[k] || 0, x = x0 + (i % cols) * (cell + gap), yy = y + Math.floor(i / cols) * (cell + gap);
-        ctx.fillStyle = ms ? `rgba(127,105,194,${0.25 + 0.75 * ms / maxMs})` : '#e2dcee';
+        ctx.fillStyle = ms ? `rgba(${NC.rgb},${0.25 + 0.75 * ms / maxMs})` : NC.empty;
         ctx.beginPath(); ctx.roundRect(x, yy, cell, cell, Math.max(3, cell * 0.28)); ctx.fill();
       });
       y += gRows * (cell + gap) - gap + 8;
@@ -2418,11 +2439,11 @@ async function noteImage(n) {
   };
   const H = layout(false);
   ctx.fillStyle = NC.paper; ctx.fillRect(0, 0, W, W);
-  ctx.fillStyle = 'rgba(120,100,170,.11)';
+  ctx.fillStyle = NC.dot;
   for (let yy = 24; yy < W; yy += 36) for (let xx = 24; xx < W; xx += 36) { ctx.beginPath(); ctx.arc(xx, yy, 1.8, 0, 7); ctx.fill(); }
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 4000; i++) { ctx.fillStyle = `rgba(90,70,130,${rnd() * 0.05})`; ctx.fillRect(rnd() * W, rnd() * W, 2, 2); }
-  ctx.strokeStyle = 'rgba(127,105,194,.28)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(34, 34, W - 68, W - 68, 28); ctx.stroke();
+  for (let i = 0; i < 4000; i++) { ctx.fillStyle = `rgba(${NC.grain},${rnd() * 0.05})`; ctx.fillRect(rnd() * W, rnd() * W, 2, 2); }
+  ctx.strokeStyle = `rgba(${NC.rgb},.28)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(34, 34, W - 68, W - 68, 28); ctx.stroke();
   ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(44, 44, W - 88, W - 88, 22); ctx.stroke();
   const room = W - 150, sc = Math.min(1, room / H);
   ctx.save(); ctx.translate(CX * (1 - sc), (W - H * sc) / 2); ctx.scale(sc, sc);
