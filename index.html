@@ -460,6 +460,60 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 .npg-h i{margin-left:auto;font-style:normal;color:var(--muted)}
 .npg.open{background:var(--soft2);border-radius:12px}
 .npg .chk{margin:0 6px 6px}
+
+/* ---- v0.9: 사진 · 달력 · 리포트 · 리캡 ---- */
+.phw{position:relative}
+.phw .fin{position:absolute;right:5px;bottom:5px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#cfc7e3;font-size:16px;line-height:28px;padding:0;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.phw .fin.on{background:var(--accent);color:#ffd84d}
+.moc{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tdy{border:0;background:var(--soft);color:var(--accent);border-radius:99px;padding:2px 12px;font:inherit;font-size:14px}
+.rpbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-2px 0 16px}
+.rpb{display:flex;flex-direction:column;background:#fff;border-radius:20px;padding:12px 14px;text-decoration:none;color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.rpb i{font-style:normal;font-size:24px}.rpb b{font-weight:normal;font-size:17px}.rpb small{color:var(--muted);font-size:13px}
+.rhero{background:linear-gradient(150deg,#8f78d6,#b49be8);color:#fff;border-radius:26px;padding:18px 18px 16px;margin-bottom:12px;text-align:center}
+.rhero small{opacity:.85;font-size:15px}
+.rhero .rbig{font-size:44px;line-height:1.15;margin:2px 0 4px}
+.rhero p{margin:0;font-size:16px}.rhero p b{font-weight:normal;color:#ffe680}
+.rnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.rnav b{font-weight:normal;font-size:19px}
+.rnav .rbtn{background:rgba(255,255,255,.25);color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.rdiff{display:inline-block;margin-top:8px;background:rgba(255,255,255,.22);border-radius:99px;padding:2px 12px;font-size:14px}
+.rcard h3{margin:0 0 8px;font-weight:normal;font-size:18px}
+.rnote{margin:6px 0 0;color:var(--muted);font-size:15px}.rnote b{color:var(--accent);font-weight:normal}
+.chart{width:100%;height:auto;display:block}
+.chart text{font-size:10px;fill:#9a92b2;font-family:var(--font)}
+.dwrap{display:flex;align-items:center;gap:12px}
+.donut{width:130px;flex:none}
+.donut .dc1{font-size:20px;fill:var(--ink);font-family:var(--font)}.donut .dc2{font-size:11px;fill:#9a92b2;font-family:var(--font)}
+.dleg{list-style:none;margin:0;padding:0;flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.dleg li{display:grid;grid-template-columns:10px 1fr auto;column-gap:6px;align-items:center;font-size:15px}
+.dleg i{width:10px;height:10px;border-radius:50%}
+.dleg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dleg b{font-weight:normal;color:var(--accent)}
+.dleg small{grid-column:2/4;color:var(--muted);font-size:12px;margin-top:-3px}
+.hstrip{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}
+.hstrip i{height:26px;border-radius:4px}
+.hlab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:3px}
+.rtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.rtiles div{background:#fff;border-radius:18px;padding:10px 14px;display:flex;flex-direction:column}
+.rtiles small{color:var(--muted);font-size:13px}.rtiles b{font-weight:normal;font-size:22px;color:var(--accent)}
+.rtiles.in{margin:14px 0 0}.rtiles.in div{background:rgba(255,255,255,.2)}.rtiles.in small{color:#fff;opacity:.85}.rtiles.in b{color:#fff}
+.rfin{display:flex;align-items:center;gap:8px;padding:8px 0;text-decoration:none;color:var(--ink);border-top:1px dashed var(--line)}
+.rfin i{width:10px;height:10px;border-radius:50%}.rfin small{margin-left:auto;color:var(--muted)}
+.rlist{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:8px;text-decoration:none;color:var(--ink)}
+.rlist b{font-weight:normal;font-size:24px;color:var(--accent)}.rlist span{flex:1}.rlist small{color:var(--muted)}
+.rcs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.rc{background:#fff;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rc .rce{font-size:26px}.rc small{color:var(--muted);font-size:13px}
+.rc b{font-weight:normal;font-size:19px;line-height:1.25;color:var(--accent);word-break:keep-all;overflow-wrap:anywhere}
+.rc p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.35}
+.rc:has(.chart){grid-column:1/-1}
+.rcfins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rcfin{display:flex;flex-direction:column;gap:2px}
+.rcfin b{font-weight:normal;font-size:16px}.rcfin small{color:var(--muted);font-size:12px}
+.rcph{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;border-radius:14px;overflow:hidden;aspect-ratio:1;margin-bottom:4px}
+.rcph img{width:100%;height:100%;object-fit:cover;display:block}
+.rcph span{display:flex;align-items:center;justify-content:center;font-size:40px;opacity:.8}
 </style>
 </head>
 <body>
@@ -476,7 +530,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <script>
 try { if (localStorage.getItem('knit-basefont') === 'jua') document.documentElement.style.setProperty('--font', `'Jua', -apple-system, "Apple SD Gothic Neo", sans-serif`); } catch (e) {}
 'use strict';
-const VERSION = '0.8.2';
+const VERSION = '0.9.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -820,6 +874,8 @@ async function render() {
     else if (r === 'pattern') await viewPattern(a, +b);
     else if (r === 'day') await viewDay(a);
     else if (r === 'note') await viewNote(a);
+    else if (r === 'report') await viewReport(a);
+    else if (r === 'recap') await (a ? viewRecap(a) : viewRecapList());
     else if (r === 'search') await viewSearch();
     else if (r === 'stash') await viewStash(a || 'yarn');
     else if (r === 'calc') viewCalc();
@@ -832,6 +888,228 @@ async function render() {
 }
 async function rerender() { const y = window.scrollY; await render(); window.scrollTo(0, y); }
 window.addEventListener('hashchange', () => render().then(() => window.scrollTo(0, 0)));
+
+
+/* ================= 월간 리포트 · 연간 리캡 ================= */
+// 기간 [t0, t1) 안에서 뜬 조각들 (켜져 있는 타이머 포함)
+function segsIn(ss, ps, t0, t1) {
+  const out = [];
+  for (const s of ss) { const a = Math.max(s.start, t0), b = Math.min(s.end, t1); if (b > a) out.push({ pid: s.projectId, a, b }); }
+  for (const p of ps) if (p.timerStart) { const a = Math.max(p.timerStart, t0), b = Math.min(Date.now(), t1); if (b > a) out.push({ pid: p.id, a, b }); }
+  return out;
+}
+const segSum = segs => segs.reduce((a, g) => a + g.b - g.a, 0);
+function dayMapOf(segs) { const m = {}; for (const g of segs) eachDayPart(g.a, g.b, (k, a, b) => m[k] = (m[k] || 0) + b - a); return m; }
+function hourHist(segs) {
+  const h = Array(24).fill(0);
+  for (const g of segs) { let t = g.a; while (t < g.b) { const d = new Date(t), nx = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() + 1).getTime(), e = Math.min(nx, g.b); h[d.getHours()] += e - t; t = e; } }
+  return h;
+}
+function rowsIn(ps, from, to) {
+  let n = 0;
+  for (const p of ps) for (const [k, v] of Object.entries(p.rowLog || {})) if (k >= from && k <= to) for (const [f, t] of Object.values(v)) n += Math.max(0, t - f);
+  return n;
+}
+function longestStreak(keys) {
+  let best = { n: 0 }, cur = null;
+  for (const k of [...keys].sort()) {
+    cur = cur && addDays(cur.to, 1) === k ? { n: cur.n + 1, from: cur.from, to: k } : { n: 1, from: k, to: k };
+    if (cur.n > best.n) best = cur;
+  }
+  return best;
+}
+const dayDiff = (a, b) => Math.round((keyStart(b) - keyStart(a)) / DAY);
+const TOD = h => h < 6 ? { t: '새벽', e: '🌙' } : h < 12 ? { t: '아침', e: '🌅' } : h < 18 ? { t: '낮', e: '☀️' } : { t: '밤', e: '🌙' };
+const WDN = ['일', '월', '화', '수', '목', '금', '토'];
+const shortYarn = y => [y.name || '이름 없는 실', y.color].filter(Boolean).join(' ');
+const shortNeedle = n => [n.brand || n.kind, n.size].filter(Boolean).join(' ');
+const hm = ms => ms < 60000 ? fmtDur(ms) : fmtHM(ms);
+
+// --- 그림 조각 (SVG) ---
+function svgBars(vals, { w = 320, h = 120, labels = [], hi = -1, links = [] } = {}) {
+  const n = vals.length, max = Math.max(...vals, 1), bw = w / n;
+  const bars = vals.map((v, i) => {
+    const bh = v ? Math.max(3, v / max * (h - 22)) : 0, x = i * bw + bw * 0.15, y = h - 18 - bh;
+    const r = `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${bh.toFixed(1)}" rx="${Math.min(3, bw * 0.3).toFixed(1)}" fill="${i === hi ? 'var(--accent)' : '#c7b8ee'}"/>`
+      + `<rect x="${(i * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${h - 18}" fill="transparent"/>`;
+    return links[i] ? `<a href="${links[i]}">${r}</a>` : r;
+  }).join('');
+  const lab = labels.map(([i, t]) => `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${h - 4}" text-anchor="middle">${t}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img"><line x1="0" x2="${w}" y1="${h - 18}" y2="${h - 18}" stroke="#e5def3"/>${bars}${lab}</svg>`;
+}
+function svgDonut(parts, center) {
+  const tot = parts.reduce((a, p) => a + p.v, 0) || 1, R = 52, C = 2 * Math.PI * R; let off = 0;
+  const arcs = parts.map(p => { const len = p.v / tot * C, a = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${p.c}" stroke-width="22" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`; off += len; return a; }).join('');
+  return `<svg class="donut" viewBox="0 0 140 140"><g transform="rotate(-90 70 70)"><circle r="${R}" cx="70" cy="70" fill="none" stroke="#eee8f8" stroke-width="22"/>${arcs}</g><text x="70" y="66" text-anchor="middle" class="dc1">${center[0]}</text><text x="70" y="86" text-anchor="middle" class="dc2">${center[1]}</text></svg>`;
+}
+function hourStrip(hh) {
+  const max = Math.max(...hh, 1);
+  return `<div class="hstrip">${hh.map((v, i) => `<i style="background:${v ? `rgba(127,105,194,${(0.15 + 0.85 * v / max).toFixed(2)})` : '#eee8f8'}" title="${i}시"></i>`).join('')}</div><div class="hlab"><span>0시</span><span>6</span><span>12</span><span>18</span><span>24</span></div>`;
+}
+
+/* ---------- 월간 뜨개 리포트 ---------- */
+async function viewReport(ym) {
+  const [Y, M] = (/^\d{4}-\d{2}$/.test(ym || '') ? ym : today().slice(0, 7)).split('-').map(Number);
+  const mk = `${Y}-${pad(M)}`;
+  setHeader('월간 뜨개 리포트', '#/');
+  const [ss, ps, logs] = await Promise.all([DB.all('sessions'), DB.all('projects'), DB.all('logs')]);
+  const t0 = new Date(Y, M - 1, 1).getTime(), t1 = new Date(Y, M, 1).getTime(), nDays = new Date(Y, M, 0).getDate();
+  const segs = segsIn(ss, ps, t0, t1), total = segSum(segs), dm = dayMapOf(segs);
+  const prevTotal = segSum(segsIn(ss, ps, new Date(Y, M - 2, 1).getTime(), t0));
+  const keys = Object.keys(dm).filter(k => dm[k] > 0).sort();
+  const daily = Array.from({ length: nDays }, (_, i) => dm[`${mk}-${pad(i + 1)}`] || 0);
+  const bestI = daily.indexOf(Math.max(...daily));
+  const pm = Object.fromEntries(ps.map(p => [p.id, p]));
+  const perP = {}; segs.forEach(g => perP[g.pid] = (perP[g.pid] || 0) + g.b - g.a);
+  const parts = Object.entries(perP).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ id, v, c: (pm[id] || {}).color || '#c9b8aa', n: (pm[id] || {}).name || '삭제된 프로젝트' }));
+  const wd = Array(7).fill(0); for (const k of keys) wd[new Date(keyStart(k)).getDay()] += dm[k];
+  const hh = hourHist(segs), peak = hh.indexOf(Math.max(...hh));
+  const rows = rowsIn(ps, `${mk}-01`, `${mk}-31`);
+  const started = ps.filter(p => (p.startDate || '').startsWith(mk)).length;
+  const finished = ps.filter(p => p.status === '완성' && (p.endDate || '').startsWith(mk));
+  const logN = logs.filter(l => (l.date || '').startsWith(mk)).length;
+  const streak = longestStreak(keys);
+  const diff = prevTotal ? Math.round((total - prevTotal) / prevTotal * 100) : null;
+  const prevYM = M === 1 ? `${Y - 1}-12` : `${Y}-${pad(M - 1)}`, nextYM = M === 12 ? `${Y + 1}-01` : `${Y}-${pad(M + 1)}`;
+  const isFuture = nextYM > today().slice(0, 7);
+  app.innerHTML = `
+  <section class="rhero">
+    <div class="rnav"><a class="rbtn" href="#/report/${prevYM}" aria-label="이전 달">‹</a><b>${Y}년 ${M}월</b>${isFuture ? '<span class="rbtn" style="opacity:.3">›</span>' : `<a class="rbtn" href="#/report/${nextYM}" aria-label="다음 달">›</a>`}</div>
+    <small>이번 달 뜬 시간</small>
+    <div class="rbig">${total ? hm(total) : '0분'}</div>
+    <p>${keys.length ? `${nDays}일 가운데 <b>${keys.length}일</b> 떴어요 · 뜬 날 평균 <b>${hm(total / keys.length)}</b>` : '이 달에는 아직 뜬 기록이 없어요'}</p>
+    ${diff !== null && total ? `<span class="rdiff ${diff >= 0 ? 'up' : 'down'}">지난달보다 ${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff)}%</span>` : ''}
+  </section>
+  ${total ? `
+  <section class="card rcard"><h3>📅 날마다 뜬 시간</h3>
+    ${svgBars(daily, { labels: [[0, '1'], [9, '10'], [19, '20'], [nDays - 1, String(nDays)]], hi: bestI, links: daily.map((v, i) => v ? `#/day/${mk}-${pad(i + 1)}` : '') })}
+    <p class="rnote">가장 오래 뜬 날은 <b>${M}월 ${bestI + 1}일</b>, ${hm(daily[bestI])}이에요.${streak.n > 1 ? ` 최장 <b>${streak.n}일 연속</b>으로 떴어요.` : ''}</p>
+  </section>
+  <section class="card rcard"><h3>🧶 프로젝트별 시간</h3>
+    <div class="dwrap">${svgDonut(parts, [parts.length + '개', '프로젝트'])}
+      <ul class="dleg">${parts.map(p => `<li><i style="background:${p.c}"></i><span>${esc(p.n)}</span><b>${Math.round(p.v / total * 100)}%</b><small>${hm(p.v)}</small></li>`).join('')}</ul></div>
+  </section>
+  <section class="card rcard"><h3>🗓 요일별</h3>
+    ${svgBars(wd, { h: 100, labels: WDN.map((d, i) => [i, d]), hi: wd.indexOf(Math.max(...wd)) })}
+    <p class="rnote"><b>${WDN[wd.indexOf(Math.max(...wd))]}요일</b>에 가장 많이 떴어요.</p>
+  </section>
+  <section class="card rcard"><h3>${TOD(peak).e} 시간대</h3>
+    ${hourStrip(hh)}
+    <p class="rnote">주로 <b>${peak}시쯤</b> 떠요. 이번 달은 <b>${TOD(peak).t} 뜨개러</b>!</p>
+  </section>` : ''}
+  <section class="rtiles">
+    <div><small>뜬 단수</small><b>${rows > 0 ? '+' : ''}${rows}단</b></div>
+    <div><small>시작한 프로젝트</small><b>${started}개</b></div>
+    <div><small>완성한 프로젝트</small><b>${finished.length}개</b></div>
+    <div><small>남긴 기록</small><b>${logN}개</b></div>
+  </section>
+  ${finished.length ? `<section class="card rcard"><h3>🎉 이 달에 완성</h3>${finished.map(p => `<a class="rfin" href="#/project/${p.id}"><i style="background:${p.color}"></i>${esc(p.name)}<small>${dotDate(p.endDate)}</small></a>`).join('')}</section>` : ''}`;
+}
+
+/* ---------- 연간 뜨개 리캡 ---------- */
+async function computeRecap(Y) {
+  const [ss, ps, ys, ns] = await Promise.all([DB.all('sessions'), DB.all('projects'), DB.all('yarns'), DB.all('needles')]);
+  const t0 = new Date(Y, 0, 1).getTime(), t1 = new Date(Y + 1, 0, 1).getTime(), yk = String(Y);
+  const segs = segsIn(ss, ps, t0, t1), total = segSum(segs), dm = dayMapOf(segs);
+  const keys = Object.keys(dm).filter(k => dm[k] > 0).sort();
+  const longestDay = keys.reduce((b, k) => !b || dm[k] > b.ms ? { date: k, ms: dm[k] } : b, null);
+  const monthly = Array(12).fill(0); for (const k of keys) monthly[+k.slice(5, 7) - 1] += dm[k];
+  const wd = Array(7).fill(0); for (const k of keys) wd[new Date(keyStart(k)).getDay()] += dm[k];
+  const hh = hourHist(segs), peak = hh.indexOf(Math.max(...hh));
+  const perP = {}; segs.forEach(g => perP[g.pid] = (perP[g.pid] || 0) + g.b - g.a);
+  const inYear = d => (d || '').startsWith(yk);
+  const active = ps.filter(p => perP[p.id] || inYear(p.startDate) || inYear(p.endDate));
+  const fin = ps.filter(p => p.status === '완성' && inYear(p.endDate));
+  const finList = fin.map(p => ({ id: p.id, name: p.name, color: p.color, start: p.startDate, end: p.endDate,
+    days: p.startDate ? dayDiff(p.startDate, p.endDate) + 1 : null, ms: projTotal(p, ss),
+    photos: (p.photos || []).filter(f => f.final).map(f => f.id).slice(0, 3) })).sort((a, b) => a.end.localeCompare(b.end));
+  const withDays = finList.filter(x => x.days);
+  const longest = withDays.reduce((b, x) => !b || x.days > b.days ? x : b, null);
+  const shortest = withDays.reduce((b, x) => !b || x.days < b.days ? x : b, null);
+  const topP = Object.entries(perP).sort((a, b) => b[1] - a[1])[0];
+  const topProject = topP ? { name: (ps.find(p => p.id === topP[0]) || {}).name || '삭제된 프로젝트', ms: topP[1] } : null;
+  // 가장 많이 쓴 실: 사용한 볼 수 → 같으면 쓴 프로젝트 수
+  const yu = {};
+  for (const p of active) for (const u of p.yarnUses || []) { const o = yu[u.yarnId] = yu[u.yarnId] || { balls: 0, n: 0 }; o.balls += +u.balls || 0; o.n++; }
+  const yTop = Object.entries(yu).filter(([id]) => ys.some(y => y.id === id)).sort((a, b) => b[1].balls - a[1].balls || b[1].n - a[1].n)[0];
+  const topYarn = yTop ? { label: shortYarn(ys.find(y => y.id === yTop[0])), ...yTop[1] } : null;
+  // 가장 많이 쓴 바늘: 쓴 프로젝트 수 → 같으면 그 프로젝트들에서 뜬 시간 (케이블 빼고)
+  const nu = {};
+  for (const p of active) for (const id of p.needleIds || []) { const o = nu[id] = nu[id] || { n: 0, ms: 0 }; o.n++; o.ms += perP[p.id] || 0; }
+  const nTop = Object.entries(nu).filter(([id]) => ns.some(n => n.id === id && n.cat !== '케이블')).sort((a, b) => b[1].n - a[1].n || b[1].ms - a[1].ms)[0];
+  const topNeedle = nTop ? { label: shortNeedle(ns.find(n => n.id === nTop[0])), ...nTop[1] } : null;
+  // 가장 비싸게 산 실: 올해 들였거나 올해 프로젝트에 쓴 실 가운데 1볼 금액이 가장 높은 실
+  const usedIds = new Set(Object.keys(yu));
+  const pricey = ys.filter(y => +y.price > 0 && ((y.createdAt && new Date(y.createdAt).getFullYear() === Y) || usedIds.has(y.id))).sort((a, b) => b.price - a.price)[0];
+  return {
+    year: Y, totalMs: total, knitDays: keys.length, longestDay, streak: longestStreak(keys), monthly,
+    topMonth: monthly.some(Boolean) ? monthly.indexOf(Math.max(...monthly)) : -1,
+    peakHour: total ? peak : -1, topWeekday: total ? wd.indexOf(Math.max(...wd)) : -1,
+    rows: rowsIn(ps, `${Y}-01-01`, `${Y}-12-31`), startedN: ps.filter(p => inYear(p.startDate)).length, finishedN: fin.length,
+    topProject, topYarn, topNeedle, longest, shortest,
+    priciest: pricey ? { label: shortYarn(pricey), price: +pricey.price, shop: pricey.shop || '' } : null,
+    newYarns: ys.filter(y => y.createdAt && new Date(y.createdAt).getFullYear() === Y).length,
+    finished: finList,
+  };
+}
+// 12월 31일에 그해 리캡을 만들고(그날 다시 열면 새로 고침), 해가 바뀐 뒤 처음 열 때 한 번 더 확정해서 보관해요
+async function ensureRecaps() {
+  const now = new Date(), Y = now.getFullYear();
+  const years = [Y - 1]; if (now.getMonth() === 11 && now.getDate() === 31) years.push(Y);
+  for (const y of years) {
+    const ex = await DB.get('meta', 'recap-' + y);
+    if (ex && ex.final) continue;
+    const d = await computeRecap(y);
+    if (!ex && !d.totalMs && !d.finishedN) continue;
+    await DB.put('meta', { id: 'recap-' + y, year: y, final: y < Y, createdAt: Date.now(), data: d });
+  }
+}
+async function viewRecapList() {
+  setHeader('뜨개 리캡', '#/');
+  const list = (await DB.all('meta')).filter(m => String(m.id).startsWith('recap-')).sort((a, b) => b.year - a.year);
+  const Y = new Date().getFullYear();
+  app.innerHTML = `
+  <section class="rhero"><small>한 해 동안의 뜨개를 돌아봐요</small><div class="rbig" style="font-size:34px">🎁 뜨개 리캡</div>
+    <p>해마다 <b>12월 31일</b>에 자동으로 만들어져서 여기에 남아요.</p></section>
+  ${list.length ? list.map(r => `<a class="rlist" href="#/recap/${r.year}"><b>${r.year}</b><span>${hm(r.data.totalMs)} · 완성 ${r.data.finishedN}개</span><small>${r.final ? '보관됨' : '12/31 생성'} ›</small></a>`).join('')
+    : '<div class="empty"><b>🎁</b>아직 만들어진 리캡이 없어요.<br>올해 12월 31일에 첫 리캡이 만들어져요.</div>'}
+  ${list.some(r => r.year === Y) ? '' : `<a class="btn ghost block" href="#/recap/preview" style="margin-top:6px">👀 ${Y}년 리캡 미리보기 (지금까지)</a>`}`;
+}
+async function viewRecap(arg) {
+  const preview = arg === 'preview';
+  let d, saved = null;
+  if (preview) d = await computeRecap(new Date().getFullYear());
+  else { saved = await DB.get('meta', 'recap-' + arg); if (!saved) { location.replace('#/recap'); return; } d = saved.data; }
+  setHeader(`${d.year} 뜨개 리캡`, '#/recap');
+  const ph = async ids => (await Promise.all(ids.map(async id => { const u = await fileURL(id); return u ? `<img src="${u}" alt="">` : ''; }))).join('');
+  const fins = await Promise.all(d.finished.map(async f => `<div class="rcfin"><div class="rcph">${await ph(f.photos) || `<span style="background:${f.color}">🧶</span>`}</div>
+    <b>${esc(f.name)}</b><small>${f.days ? `${f.days}일 · ` : ''}${hm(f.ms)} · ${dotDate(f.end).slice(5)} 완성</small></div>`));
+  const card = (e, t, big, sub) => `<section class="rc"><span class="rce">${e}</span><small>${t}</small><b>${big}</b>${sub ? `<p>${sub}</p>` : ''}</section>`;
+  const cards = [
+    d.longestDay && card('⏳', '가장 길게 뜬 날', `${md(d.longestDay.date)}`, `${hm(d.longestDay.ms)} 동안 바늘을 놓지 않았어요`),
+    d.streak && d.streak.n > 1 && card('🔥', '최장 연속 기록', `${d.streak.n}일 연속`, `${md(d.streak.from)} ~ ${md(d.streak.to)}`),
+    d.topMonth >= 0 && `<section class="rc"><span class="rce">📈</span><small>가장 많이 뜬 달</small><b>${d.topMonth + 1}월</b>${svgBars(d.monthly, { h: 90, labels: [[0, '1'], [5, '6'], [11, '12']], hi: d.topMonth })}</section>`,
+    d.peakHour >= 0 && card(TOD(d.peakHour).e, '나는', `${TOD(d.peakHour).t} 뜨개러`, `주로 ${d.peakHour}시쯤, ${WDN[d.topWeekday]}요일에 가장 많이 떴어요`),
+    d.topYarn && card('🧶', '가장 많이 쓴 실', esc(d.topYarn.label), `${d.topYarn.balls ? `${d.topYarn.balls}볼 · ` : ''}프로젝트 ${d.topYarn.n}개에 썼어요`),
+    d.topNeedle && card('🪡', '가장 많이 쓴 바늘', esc(d.topNeedle.label), `프로젝트 ${d.topNeedle.n}개에 썼어요`),
+    d.topProject && card('💜', '가장 오래 붙잡은 프로젝트', esc(d.topProject.name), `올해 ${hm(d.topProject.ms)}을 함께했어요`),
+    d.longest && card('🐢', '가장 오래 걸린 프로젝트', esc(d.longest.name), `시작부터 완성까지 ${d.longest.days}일`),
+    d.shortest && d.longest && d.shortest.id !== d.longest.id && card('🐇', '가장 빨리 끝낸 프로젝트', esc(d.shortest.name), `단 ${d.shortest.days}일 만에 완성!`),
+    d.priciest && card('💎', '가장 비싸게 산 실', esc(d.priciest.label), `1볼 ${won(d.priciest.price)}${d.priciest.shop ? ` · ${esc(d.priciest.shop)}` : ''}`),
+  ].filter(Boolean);
+  app.innerHTML = `
+  ${preview ? '<p class="banner" style="margin-bottom:10px">👀 미리보기예요. 12월 31일에 확정된 리캡이 만들어져 보관돼요.</p>' : ''}
+  <section class="rhero recap"><small>${d.year}년, 나의 뜨개</small><div class="rbig">${hm(d.totalMs)}</div>
+    <p><b>${d.knitDays}일</b> 동안 바늘을 들었어요</p>
+    <div class="rtiles in">
+      <div><small>시작</small><b>${d.startedN}개</b></div><div><small>완성</small><b>${d.finishedN}개</b></div>
+      <div><small>뜬 단수</small><b>${d.rows}단</b></div><div><small>새로 들인 실</small><b>${d.newYarns}종</b></div></div></section>
+  <div class="rcs">${cards.join('')}</div>
+  <section class="card rcard"><h3>🎉 올해 완성한 작품 ${d.finished.length ? `<small class="muted">${d.finished.length}개</small>` : ''}</h3>
+    ${fins.length ? `<div class="rcfins">${fins.join('')}</div><p class="muted small" style="margin:8px 0 0">프로젝트 사진에서 ★로 고른 완성 사진이 나와요.</p>` : '<p class="muted small" style="margin:0">올해 완성한 프로젝트가 아직 없어요.</p>'}
+  </section>
+  ${saved ? `<p class="muted small center">${new Date(saved.createdAt).toLocaleDateString('ko-KR')}에 만든 리캡이에요${saved.final ? '' : ' · 해가 바뀌면 한 번 더 확정돼요'}</p>` : ''}`;
+}
 
 /* ================= 홈: 달력 + 프로젝트 ================= */
 let calY = new Date().getFullYear(), calM = new Date().getMonth(), homeFilter = '진행중';
@@ -880,12 +1158,13 @@ async function viewHome() {
     banner += `<a class="banner" href="#/settings">💾 ${meta ? '마지막 백업 후 2주가 지났어요' : '아직 백업한 적이 없어요'} · 백업하러 가기 ›</a>`;
   const calHtml = `
   <section class="card">
-    <div class="calh"><button class="rbtn" id="pm" aria-label="이전 달">‹</button><b class="mo"><small>${calY}년</small> ${calM + 1}월</b><button class="rbtn" id="nm" aria-label="다음 달">›</button></div>
+    <div class="calh"><button class="rbtn" id="pm" aria-label="이전 달">‹</button><div class="moc"><b class="mo"><small>${calY}년</small> ${calM + 1}월</b>${mk !== tk.slice(0, 7) ? '<button class="tdy" id="ctd">↩ 오늘로</button>' : ''}</div><button class="rbtn" id="nm" aria-label="다음 달">›</button></div>
     <p class="msum">${mDays ? `${mk === tk.slice(0, 7) ? '이번 달' : `${calM + 1}월`}에는 <b>${mDays}일</b> 동안 <b>${fmtHM(mTime)}</b> 떴어요` : `${mk === tk.slice(0, 7) ? '이번 달' : `${calM + 1}월`}에는 아직 뜬 기록이 없어요`}</p>
     <div class="wk">${[...WD].map((d, i) => `<span class="${i === 0 ? 'sun' : ''}">${d}</span>`).join('')}</div>
     <div class="grid">${cells}</div>
     <div class="legend"><span><i class="lg-sr"></i>시작</span><span><i class="lg-mk">완성</i></span><span><i class="lg-ld"></i>기록</span><span><i class="lg-heat"><b></b><b></b><b></b><b></b></i>오래 뜰수록 진하게</span></div>
-  </section>`;
+  </section>
+  <div class="rpbtns"><a class="rpb" href="#/report/${mk}"><i>📊</i><b>${calM + 1}월 뜨개 리포트</b><small>이 달을 그림으로</small></a><a class="rpb" href="#/recap"><i>🎁</i><b>뜨개 리캡</b><small>한 해 돌아보기</small></a></div>`;
   app.innerHTML = banner + `
   <div class="sech" style="margin-top:4px"><h2>프로젝트</h2><button class="hbtn" id="add">＋ 새 프로젝트</button></div>
   <div class="chips">${chips}</div>
@@ -900,6 +1179,7 @@ async function viewHome() {
   });
   $('#pm').onclick = () => { calM--; if (calM < 0) { calM = 11; calY--; } rerender(); };
   $('#nm').onclick = () => { calM++; if (calM > 11) { calM = 0; calY++; } rerender(); };
+  if ($('#ctd')) $('#ctd').onclick = () => { const d = new Date(); calY = d.getFullYear(); calM = d.getMonth(); rerender(); };
   $$('[data-f]').forEach(b => b.onclick = () => { homeFilter = b.dataset.f; rerender(); });
   $('#add').onclick = async () => {
     const r = await formSheet('새 프로젝트', [{ k: 'name', label: '프로젝트 이름', placeholder: '예: 매기 가디건' }], {}, { ok: '만들기' });
@@ -1041,12 +1321,12 @@ async function viewProject(id) {
   const daysCnt = Object.keys(dayTotals(ss.filter(s => s.projectId === p.id), [p])).length;
   const pats = await Promise.all(p.patterns.map(async (pt, i) =>
     `<a class="pat" href="#/pattern/${p.id}/${i}">${(pt.pages || []).length ? `<img src="${await fileURL(pt.pages[0].fileId)}" alt="">` : '<div class="pdf">PDF</div>'}<span>${esc(pt.name)}</span><small>${(pt.pages || []).length ? pt.pages.length + '쪽' : 'PDF'}</small></a>`));
-  const photos = await Promise.all(p.photos.map(async ph => `<img data-id="${ph.id}" src="${await fileURL(ph.id)}" alt="">`));
+  const photos = await Promise.all(p.photos.map(async ph => `<div class="phw"><img data-id="${ph.id}" src="${await fileURL(ph.id)}" alt=""><button class="fin ${ph.final ? 'on' : ''}" data-fin="${ph.id}" aria-label="${ph.final ? '완성 사진에서 빼기' : '완성 사진으로 고르기'}">★</button></div>`));
   const yUses = p.yarnUses.map(u => ({ u, y: yarns.find(y => y.id === u.yarnId) })).filter(x => x.y);
   const nUses = p.needleIds.map(nid => needles.find(n => n.id === nid)).filter(Boolean);
   const yarnTxt = [...yUses.map(({ u, y }) => yarnLabel(y) + (u.balls ? ` · ${u.balls}볼 사용` : '')), p.yarn].filter(Boolean).join('\n');
   const needleTxt = [...nUses.map(needleLabel), p.needle].filter(Boolean).join('\n');
-  const info = [['상태', p.status], ['기간', `${dotDate(p.startDate)} ~ ${p.endDate ? dotDate(p.endDate) : '진행 중'}`], ['실', yarnTxt], ['바늘', needleTxt], ['도안', p.patternName || p.patterns.map(x => x.name).join(', ')], ['게이지', p.gauge], ['메모', p.memo]]
+  const info = [['상태', p.status], ['기간', `${dotDate(p.startDate)} ~ ${p.endDate ? dotDate(p.endDate) : '진행 중'}`], ['실', yarnTxt], ['바늘', needleTxt], ['도안', p.patternName || p.patterns.map(x => x.name).join(', ')], ['작가', p.designer], ['게이지', p.gauge], ['메모', p.memo]]
     .filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
   const myNotes = notes.filter(n => n.projectId === p.id).sort((a, b) => b.createdAt - a.createdAt);
   const dTot = dayTotals(ss.filter(s => s.projectId === p.id), [p]);
@@ -1057,7 +1337,7 @@ async function viewProject(id) {
     const memo = myLogs.filter(l => l.date === k && l.text).map(l => l.text);
     const ms = dTot[k] || 0;
     const [, m, d] = k.split('-').map(Number);
-    return `<a class="dl ${i >= 10 ? 'more' : ''}" href="#/day/${k}" ${i >= 10 ? 'hidden' : ''}><b>${m}.${d}</b><span>${esc([ms ? (ms < 60000 ? fmtDur(ms) : fmtHM(ms)) : '', rows ? `${rows > 0 ? '+' : ''}${rows}단` : '', ...memo].filter(Boolean).join(' · ') || '-')}</span></a>`;
+    return `<a class="dl ${i >= 5 ? 'more' : ''}" href="#/day/${k}" ${i >= 5 ? 'hidden' : ''}><b>${m}.${d}</b><span>${esc([ms ? (ms < 60000 ? fmtDur(ms) : fmtHM(ms)) : '', rows ? `${rows > 0 ? '+' : ''}${rows}단` : '', ...memo].filter(Boolean).join(' · ') || '-')}</span></a>`;
   }).join('');
   app.innerHTML = `
   ${c ? `<section class="card">
@@ -1091,7 +1371,7 @@ async function viewProject(id) {
   </section>
   <section class="card">
     <div class="sec-h"><b>사진</b><label class="link">＋ 추가<input type="file" accept="image/*" multiple hidden id="addPh"></label></div>
-    ${photos.length ? `<div class="phs">${photos.join('')}</div>` : '<p class="muted small" style="margin:0">진행 사진이나 완성 사진을 남겨 보세요.</p>'}
+    ${photos.length ? `<div class="phs">${photos.join('')}</div><p class="muted small" style="margin:8px 0 0">★를 누르면 완성 사진으로 골라져요. 연말 뜨개 리캡에 나와요.</p>` : '<p class="muted small" style="margin:0">진행 사진이나 완성 사진을 남겨 보세요. ★로 고른 완성 사진은 연말 뜨개 리캡에 나와요.</p>'}
   </section>
   <section class="card">
     <div class="sec-h"><b>노트</b></div>
@@ -1100,7 +1380,7 @@ async function viewProject(id) {
   </section>
   <section class="card">
     <div class="sec-h"><b>하루하루</b><span class="muted small">${dayKeys.length}일</span></div>
-    ${dailyHtml ? `<div class="dlist">${dailyHtml}</div>${dayKeys.length > 10 ? `<button class="dash" id="dmore">전체 ${dayKeys.length}일 보기 ▾</button>` : ''}` : '<p class="muted small" style="margin:0">타이머를 켜거나 단수를 세면 날짜별로 쌓여요.</p>'}
+    ${dailyHtml ? `<div class="dlist">${dailyHtml}</div>${dayKeys.length > 5 ? `<button class="dash" id="dmore">전체 ${dayKeys.length}일 보기 ▾</button>` : ''}` : '<p class="muted small" style="margin:0">타이머를 켜거나 단수를 세면 날짜별로 쌓여요.</p>'}
   </section>
   ${p.status === '완성' ? `<div class="donebox">🎉 <b>${dotDate(p.endDate)}</b>에 완성했어요<br><button class="link sm" id="undone">다시 진행 중으로 바꾸기</button></div>`
     : p.status === '보류' ? `<div class="donebox">⏸ ${p.pausedAt ? `<b>${dotDate(p.pausedAt)}</b>부터 ` : ''}쉬는 중이에요<div class="two"><button class="btn ghost" id="done">🧶 완성!</button><button class="btn" id="resume">다시 뜨기</button></div></div>`
@@ -1203,12 +1483,20 @@ async function viewProject(id) {
     for (const f of files) p.photos.push({ id: await saveFile(await resizeImage(f, 1600)), at: Date.now() });
     await saveP(p); rerender();
   };
+  $$('.phs [data-fin]').forEach(b => b.onclick = async () => {
+    const ph = p.photos.find(x => x.id === b.dataset.fin); ph.final = !ph.final; await saveP(p);
+    toast(ph.final ? '⭐ 완성 사진으로 골랐어요' : '완성 사진에서 뺐어요'); rerender();
+  });
   $$('.phs img').forEach(im => im.onclick = async () => {
-    if (await showPhoto(im.dataset.id, '사진 삭제') && confirm('이 사진을 삭제할까요?')) {
-      p.photos = p.photos.filter(x => x.id !== im.dataset.id); await delFile(im.dataset.id); await saveP(p); rerender();
+    const ph = p.photos.find(x => x.id === im.dataset.id);
+    const i = await choose('', [ph.final ? '완성 사진에서 빼기' : '⭐ 완성 사진으로 고르기', '사진 삭제'], { html: `<div class="lightbox"><img src="${await fileURL(ph.id)}" alt=""></div>`, red: [1] });
+    if (i === 0) { ph.final = !ph.final; await saveP(p); rerender(); }
+    else if (i === 1 && confirm('이 사진을 삭제할까요?')) {
+      p.photos = p.photos.filter(x => x.id !== ph.id); await delFile(ph.id); await saveP(p); rerender();
     }
   });
 }
+const won = v => `${Number(v).toLocaleString('ko-KR')}원`;
 const yarnLabel = y => [y.name || '이름 없는 실', y.color, y.weight, y.fiber].filter(Boolean).join(' · ');
 const needleLabel = n => [n.brand, n.kind, n.size, n.length].filter(Boolean).join(' ');
 // 바늘 고르기: 대바늘·코바늘·케이블로 나누고, 같은 굵기끼리 접었다 펴는 묶음으로 보여 줘요. 찾기 칸으로 바로 걸러요.
@@ -1279,7 +1567,8 @@ async function editProject(p) {
     { k: 'startDate', label: '시작일', type: 'date' }, { k: 'endDate', label: '완성일', type: 'date' },
     { k: 'yarn', label: '실 (재고에 없는 실)', placeholder: '예: 친구가 준 모헤어 1볼' },
     { k: 'needle', label: '바늘 (재고에 없는 바늘)', placeholder: '예: 4.5mm 줄바늘 80cm' },
-    { k: 'patternName', label: '도안', placeholder: '예: 매기 가디건 (쁘띠니트)' },
+    { k: 'patternName', label: '도안', placeholder: '예: 매기 가디건' },
+    { k: 'designer', label: '작가', placeholder: '예: 쁘띠니트' },
     { k: 'gauge', label: '게이지', placeholder: '예: 10cm에 22코 30단' },
     { k: 'memo', label: '메모', type: 'textarea' }], p, { desc: '재고에 등록한 실·바늘은 "실 연결", "바늘 연결" 버튼으로 고를 수 있어요.' });
   if (!r) return;
@@ -1366,7 +1655,7 @@ async function viewCounter(pid, cid) {
     const past = ms.filter(m => m.row < c.rows), up = ms.filter(m => m.row >= c.rows);
     const row = m => `<div class="tk ${m.row < c.rows ? 'past' : m.row === c.rows ? 'now' : ''}"><span class="rw">${m.row}</span><span class="tx">${esc(m.text)}</span><small>${m.row > c.rows ? `${m.row - c.rows}단 뒤` : m.row === c.rows ? '이번 단' : ''}</small><button data-dm="${m.id}" aria-label="지우기">×</button></div>`;
     const shown = [...(showPast ? past : []), ...up];
-    $('#marks').innerHTML = (shown.length ? `<div class="tks">${shown.map(row).join('')}</div>` : `<p class="muted small" style="margin:0">${ms.length ? '앞으로 남은 할 일이 없어요.' : '"60단 색 바꾸기"처럼 적어 두면 그 단에서 알려 줘요.'}</p>`)
+    $('#marks').innerHTML = (shown.length ? `<div class="tks">${shown.map(row).join('')}</div>` : `<p class="muted small" style="margin:0">${ms.length ? '앞으로 남은 할 일이 없어요.' : '잊으면 안 되는 단을 적어 두면, 그 단에 왔을 때 알려 줘요.'}</p>`)
       + (past.length ? `<button class="link sm" id="tpast" style="margin-top:6px">${showPast ? '지난 할 일 숨기기' : `지난 할 일 ${past.length}개 보기`}</button>` : '');
     $$('[data-dm]').forEach(b => b.onclick = async () => { c.marks = c.marks.filter(m => m.id !== b.dataset.dm); await saveP(p); paint(); });
     if ($('#tpast')) $('#tpast').onclick = () => { showPast = !showPast; paintMarks(); };
@@ -1380,7 +1669,7 @@ async function viewCounter(pid, cid) {
       for (; list.length < 6 && (!r.times || k <= r.times); k++) list.push(r.start + k * r.every - 1);
       rows = list.map(x => `<span class="${x < c.rows ? 'past' : x === c.rows ? 'now' : ''}">${x}</span>`).join('') + (!r.times || k <= r.times ? '<span class="more">…</span>' : '');
     }
-    el.innerHTML = `<div class="rep-h"><div><b>반복 알림</b>${r.on ? '' : '<small class="muted">"8단마다 코 줄이기, 10번"처럼 도안의 반복을 대신 세 줘요</small>'}</div><span class="sw"><input type="checkbox" id="ron" ${r.on ? 'checked' : ''}><i></i></span></div>` + (r.on ? `
+    el.innerHTML = `<div class="rep-h"><div><b>반복 알림</b>${r.on ? '' : '<small class="muted">도안에서 같은 작업이 일정한 간격으로 나올 때 켜 두면, 그 단이 왔을 때 알려 줘요</small>'}</div><span class="sw"><input type="checkbox" id="ron" ${r.on ? 'checked' : ''}><i></i></span></div>` + (r.on ? `
       <p class="sent"><span class="bl"><input id="rst" inputmode="numeric" value="${r.start}" aria-label="시작 단"></span>단부터
       <span class="bl"><input id="rev" inputmode="numeric" value="${r.every}" aria-label="몇 단마다"></span>단마다<br>
       <span class="bl wide"><input id="rtask" value="${esc(r.task)}" placeholder="코 줄이기" aria-label="그 단에서 할 일"></span>
@@ -1971,7 +2260,7 @@ async function buildSnap(p) {
     name: p.name, status: p.status, startDate: p.startDate, endDate: p.endDate, totalMs: projTotal(p, ss),
     knitDays: Object.values(totals).filter(v => v > 0).length,
     daily: Object.keys(totals).sort().map(k => ({ date: k, ms: totals[k] })),
-    yarnLine, needleLine, needleIds: [...p.needleIds], needleExtra: p.needle || '', pattern: p.patternName || p.patterns.map(x => x.name).join(', '),
+    yarnLine, needleLine, needleIds: [...p.needleIds], needleExtra: p.needle || '', pattern: [p.patternName || p.patterns.map(x => x.name).join(', '), p.designer].filter(Boolean).join(' · '),
   };
 }
 // 노트용 바늘 한 줄: 세트(브랜드) 이름은 한 번만, 그 뒤에 굵기만 (케이블은 빼요)
@@ -2186,7 +2475,8 @@ async function viewStash(tab) {
     const u = await fileURL(y.photo);
     return `<div class="card item" data-id="${y.id}"><div class="th" style="${u ? `background-image:url('${u}')` : ''}">${u ? '' : '🧶'}</div>
       <div class="mid"><div class="t">${esc(y.name || '이름 없음')}</div>
-      <div class="muted small">${esc([y.color, y.weight, y.fiber].filter(Boolean).join(' · '))}${y.grams ? ` · 1볼 ${esc(y.grams)}g` : ''}</div>
+      <div class="muted small">${esc([y.color, y.weight, y.fiber].filter(Boolean).join(' · '))}${y.grams || y.meters ? ` · 1볼 ${[y.grams ? esc(y.grams) + 'g' : '', y.meters ? esc(y.meters) + 'm' : ''].filter(Boolean).join(' ')}` : ''}</div>
+      ${y.price || y.shop ? `<div class="muted small">${[y.price ? won(y.price) : '', y.shop ? esc(y.shop) : ''].filter(Boolean).join(' · ')}</div>` : ''}
       ${y.place ? `<div class="muted small">📍 ${esc(y.place)}</div>` : ''}</div>
       <div class="qty"><button data-q="-1" aria-label="한 볼 빼기">−</button><b>${+y.balls || 0}</b><button data-q="1" aria-label="한 볼 더하기">＋</button></div></div>`;
   }));
@@ -2196,10 +2486,12 @@ async function viewStash(tab) {
     { k: 'name', label: '실 이름 (브랜드·제품)' }, { k: 'color', label: '색상 · 색번호' },
     { k: 'weight', label: '굵기', placeholder: '예: 중세, DK, 4ply' }, { k: 'fiber', label: '소재', placeholder: '예: 메리노 울 100%' },
     { k: 'balls', label: '보유량 (볼)', type: 'number' }, { k: 'grams', label: '1볼 무게 (g)', type: 'number' },
+    { k: 'meters', label: '1볼 길이 (m)', type: 'number' },
+    { k: 'price', label: '1볼 금액 (원)', type: 'number' }, { k: 'shop', label: '구매처', placeholder: '예: 앵콜스, 동네 뜨개방' },
     { k: 'place', label: '보관 위치', placeholder: '예: 거실 수납함 2칸' }, { k: 'memo', label: '메모', type: 'textarea' },
     { k: 'photoFile', label: '사진', type: 'file', accept: 'image/*' }];
   const editYarn = async y => {
-    const isNew = !y; y = y || { id: uid(), balls: 1 };
+    const isNew = !y; y = y || { id: uid(), balls: 1, createdAt: Date.now() };
     const r = await formSheet(isNew ? '실 추가' : '실 편집', fields, y, { del: !isNew, delMsg: '이 실을 삭제할까요?' });
     if (!r) return;
     if (r === 'delete') { await delFile(y.photo); await DB.del('yarns', y.id); return rerender(); }
@@ -2583,6 +2875,7 @@ async function exportBackup() {
   const out = { app: 'knit-notes', version: 2, exportedAt: new Date().toISOString() };
   for (const s of DATA_STORES) out[s] = await DB.all(s);
   out.settings = await DB.get('meta', 'settings') || null;
+  out.recaps = (await DB.all('meta')).filter(m => String(m.id).startsWith('recap-'));
   out.files = [];
   for (const f of await DB.all('files')) out.files.push({ id: f.id, type: f.type, name: f.name, createdAt: f.createdAt, data: await bufToB64(f.data) });
   const now = new Date(), st = await getSettings();
@@ -2604,6 +2897,8 @@ async function importBackup(file) {
   for (const f of data.files || []) await DB.put('files', { id: f.id, type: f.type, name: f.name, createdAt: f.createdAt, data: b64ToBuf(f.data) });
   for (const s of DATA_STORES) for (const o of data[s] || []) await DB.put(s, o);
   if (data.settings) await DB.put('meta', data.settings);
+  for (const m of await DB.all('meta')) if (String(m.id).startsWith('recap-')) await DB.del('meta', m.id);
+  for (const r of data.recaps || []) await DB.put('meta', r);
   await migrate();
   toast(`복원했어요 (프로젝트 ${(data.projects || []).length}개)`);
   location.hash = '#/';
@@ -2744,6 +3039,7 @@ async function loadUserFont(file) {
   catch (e) { app.innerHTML = '<div class="card">이 브라우저에서는 저장소를 열 수 없어요. Safari에서 열어 주세요.</div>'; return; }
   await migrate();
   await seedNeedles();
+  try { await ensureRecaps(); } catch (e) { console.error(e); }
   await applyUserFont();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
