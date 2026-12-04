@@ -476,7 +476,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <script>
 try { if (localStorage.getItem('knit-basefont') === 'jua') document.documentElement.style.setProperty('--font', `'Jua', -apple-system, "Apple SD Gothic Neo", sans-serif`); } catch (e) {}
 'use strict';
-const VERSION = '0.8.1';
+const VERSION = '0.8.2';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -1966,13 +1966,34 @@ async function buildSnap(p) {
   const [ss, yarns, needles] = await Promise.all([DB.all('sessions'), DB.all('yarns'), DB.all('needles')]);
   const totals = dayTotals(ss.filter(s => s.projectId === p.id), [p]);
   const yarnLine = [...p.yarnUses.map(u => { const y = yarns.find(x => x.id === u.yarnId); return y ? [y.name, y.color, u.balls ? `${u.balls}볼` : ''].filter(Boolean).join(' ') : ''; }), p.yarn].filter(Boolean).join(' · ');
-  const needleLine = [...p.needleIds.map(id => { const n = needles.find(x => x.id === id); return n ? needleLabel(n) : ''; }), p.needle].filter(Boolean).join(' · ');
+  const needleLine = noteNeedleLine(p.needleIds, needles, p.needle);
   return {
     name: p.name, status: p.status, startDate: p.startDate, endDate: p.endDate, totalMs: projTotal(p, ss),
     knitDays: Object.values(totals).filter(v => v > 0).length,
     daily: Object.keys(totals).sort().map(k => ({ date: k, ms: totals[k] })),
-    yarnLine, needleLine, pattern: p.patternName || p.patterns.map(x => x.name).join(', '),
+    yarnLine, needleLine, needleIds: [...p.needleIds], needleExtra: p.needle || '', pattern: p.patternName || p.patterns.map(x => x.name).join(', '),
   };
+}
+// 노트용 바늘 한 줄: 세트(브랜드) 이름은 한 번만, 그 뒤에 굵기만 (케이블은 빼요)
+// 예) 치아오구 스틸 3.0mm, 3.5mm · 랜턴문 에어룸 4.0mm
+function noteNeedleLine(ids, needles, extra) {
+  const groups = new Map();
+  const sizeTxt = n => {
+    const t = String(n.size || ''), ho = t.match(/\d+(?:\.\d+)?\/0호|\d+(?:\.\d+)?호/), mm = t.match(/\d+(?:\.\d+)?\s*mm/i);
+    return ho && !/^\s*\d/.test(t.replace(ho[0], '')) ? ho[0] : mm ? mm[0].replace(/\s+/g, '') : (sizeMM(n) < 999 ? `${sizeMM(n)}mm` : t);
+  };
+  for (const id of ids || []) {
+    const n = needles.find(x => x.id === id);
+    if (!n || n.cat === '케이블' || n.kind === '케이블') continue;
+    const key = n.brand || n.kind || '바늘';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(n);
+  }
+  const parts = [...groups.entries()].map(([k, list]) => {
+    const sizes = [...new Set(list.sort((a, b) => sizeMM(a) - sizeMM(b)).map(sizeTxt).filter(Boolean))];
+    return `${k} ${sizes.join(', ')}`.trim();
+  });
+  return [...parts, extra].filter(Boolean).join(' · ');
 }
 const md = k => { const [, m, d] = k.split('-').map(Number); return `${m}월 ${d}일`; };
 const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1); return w + ((c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? a : b); };
@@ -1999,6 +2020,11 @@ async function viewNote(id) {
   const n0 = await DB.get('notes', id);
   if (!n0) { location.replace('#/'); return; }
   const n = normNote(n0);
+  {
+    const [allN, proj] = await Promise.all([DB.all('needles'), DB.get('projects', n.projectId)]);
+    const ids = n.snap.needleIds || (proj ? proj.needleIds : null);
+    if (ids) { const line = noteNeedleLine(ids, allN, n.snap.needleIds ? n.snap.needleExtra : (proj ? proj.needle : '')); if (line) n.snap.needleLine = line; }
+  }
   setHeader('최종 노트', '#/project/' + n.projectId, '<button class="hic" id="nmenu" aria-label="메뉴">⋯</button>');
   app.innerHTML = `<p class="muted center" id="ld">노트 그리는 중…</p><img class="noteimg" id="ni" alt="최종 노트" hidden>
     <button class="btn block" id="nimg">🖼 이미지로 저장</button>
@@ -2069,8 +2095,14 @@ async function noteImage(n) {
         ctx.beginPath(); ctx.roundRect(x, yy, cell, cell, Math.max(3, cell * 0.28)); ctx.fill();
       });
       y += gRows * (cell + gap) - gap + 8;
-      if (draw) { ctx.font = font('j', 20); ctx.fillStyle = NC.mut; ctx.textAlign = 'left'; ctx.fillText(dotDate(days[0]).slice(5), x0, y + 22);
-        ctx.textAlign = 'right'; ctx.fillText(dotDate(days[days.length - 1]).slice(5), x0 + gw, y + 22); }
+      if (draw) {
+        ctx.font = font('j', 20); ctx.fillStyle = NC.mut;
+        const a = dotDate(days[0]).slice(5), b = dotDate(days[days.length - 1]).slice(5);
+        // 하루뿐이거나 칸이 좁으면 가운데에 한 번만 적어요 (글자가 겹치지 않게)
+        if (days.length === 1) { ctx.textAlign = 'center'; ctx.fillText(a, CX, y + 22); }
+        else if (gw < ctx.measureText(a).width + ctx.measureText(b).width + 24) { ctx.textAlign = 'center'; ctx.fillText(`${a} ~ ${b}`, CX, y + 22); }
+        else { ctx.textAlign = 'left'; ctx.fillText(a, x0, y + 22); ctx.textAlign = 'right'; ctx.fillText(b, x0 + gw, y + 22); }
+      }
       y += 34;
     }
     if (info.length) {
@@ -2078,10 +2110,13 @@ async function noteImage(n) {
       for (const [k, v] of info) {
         if (draw) {
           ctx.font = font('j', 26); const lw = ctx.measureText(k).width + 18;
-          const val = fit(v, 's', 28, IW - 120); ctx.font = font('s', 28); const vw = ctx.measureText(val).width;
+          // 길면 글자를 조금씩 줄여서 한 줄에 다 담고, 그래도 넘치면 … 로 줄여요
+          let fs = 28; ctx.font = font('s', fs);
+          while (fs > 21 && ctx.measureText(v).width > IW - 60 - lw) { fs--; ctx.font = font('s', fs); }
+          const val = fit(v, 's', fs, IW - 60 - lw); ctx.font = font('s', fs); const vw = ctx.measureText(val).width;
           const x = CX - (lw + vw) / 2;
           ctx.textAlign = 'left'; ctx.font = font('j', 26); ctx.fillStyle = NC.acc; ctx.fillText(k, x, y + 28);
-          ctx.font = font('s', 28); ctx.fillStyle = NC.ink; ctx.fillText(val, x + lw, y + 28);
+          ctx.font = font('s', fs); ctx.fillStyle = NC.ink; ctx.fillText(val, x + lw, y + 28);
         }
         y += 44;
       }
