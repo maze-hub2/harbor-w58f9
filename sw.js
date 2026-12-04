@@ -1,10 +1,11 @@
 // 뜨개노트 서비스 워커: 앱 파일을 폰에 저장해 두고 인터넷 없이도 열리게 해요.
 // 앱을 업데이트할 때는 아래 버전 숫자를 올려 주세요.
-const CACHE = 'knit-notes-v0.9.3';
+const CACHE = 'knit-notes-v0.9.4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './NanumDaSiSiJagHae.ttf', './pdfjs.min.js', './pdfjs.worker.min.js', './jua.woff2', './gowun-batang.woff2'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: 'reload' — 폰에 임시로 남아 있는 예전 파일 말고, 꼭 서버의 새 파일을 받아서 저장해요
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -22,7 +23,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(cached => {
-      const net = fetch(req).then(res => {
+      const net = fetch(req, { cache: 'no-cache' }).then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
         return res;
       }).catch(() => cached || (req.mode === 'navigate' ? caches.match('./index.html') : undefined));
