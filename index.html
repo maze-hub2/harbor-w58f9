@@ -541,7 +541,7 @@ mark{background:#ffe08a;color:inherit;border-radius:4px;padding:0 2px}
 <script>
 try { if (localStorage.getItem('knit-basefont') === 'jua') document.documentElement.style.setProperty('--font', `'Jua', -apple-system, "Apple SD Gothic Neo", sans-serif`); } catch (e) {}
 'use strict';
-const VERSION = '0.9.6';
+const VERSION = '0.9.7';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app'), hdr = $('#top');
@@ -3083,6 +3083,13 @@ async function loadUserFont(file) {
     const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; location.reload(); } });
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+    // 앱을 끄지 않고 다시 화면으로 돌아오기만 해도 새 버전이 있는지 확인해요 (12시간에 한 번까지. 앱을 새로 열 때는 늘 확인해요)
+    let lastCheck = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastCheck < 12 * 3600 * 1000) return;
+      lastCheck = Date.now();
+      navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+    });
   }
   render();
 })();
